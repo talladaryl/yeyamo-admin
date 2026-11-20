@@ -16,12 +16,15 @@ import { useAdminToast } from "@/components/admin/ui/admin-toast";
 import { AdminRadioGroup } from "@/components/admin/ui/admin-choice-group";
 export function PartnerReviewDialog({
   validation,
+  canApprove = false,
   onClose,
 }: {
   validation?: PartnerValidation;
+  /** Faux tant que toutes les faces attendues n'ont pas ete ouvertes dans la visionneuse. */
+  canApprove?: boolean;
   onClose: () => void;
 }) {
-  const [status, setStatus] = useState<PartnerValidationStatus>("APPROVED");
+  const [status, setStatus] = useState<PartnerValidationStatus>(canApprove ? "APPROVED" : "NEEDS_INFO");
   const [comment, setComment] = useState("");
   const [risk, setRisk] = useState("");
   const [error, setError] = useState<string>();
@@ -56,7 +59,7 @@ export function PartnerReviewDialog({
           <button onClick={onClose}>Annuler</button>
           <button
             className="admin-button"
-            disabled={mutation.isPending}
+            disabled={mutation.isPending || (status === "APPROVED" && !canApprove)}
             onClick={() => mutation.mutate()}
           >
             Confirmer
@@ -66,7 +69,17 @@ export function PartnerReviewDialog({
     >
       {error ? <AdminErrorState error={error} /> : null}
       <div className="admin-form">
-        <AdminRadioGroup legend="Décision" value={status} options={[{ value: "APPROVED", label: "Approuver" }, { value: "REJECTED", label: "Rejeter" }, { value: "NEEDS_INFO", label: "Informations requises" }, { value: "REQUIRES_CHANGES", label: "Modifications requises" }]} onChange={(value: PartnerValidationStatus) => setStatus(value)}/>
+        <AdminRadioGroup
+          legend="Décision"
+          value={status}
+          options={[
+            { value: "APPROVED", label: "Approuver", disabled: !canApprove, description: canApprove ? undefined : "Ouvrez toutes les photos de la pièce avant d’approuver." },
+            { value: "REJECTED", label: "Refuser", description: "Un motif est obligatoire." },
+            { value: "NEEDS_INFO", label: "Demander des compléments", description: "Un motif est obligatoire." },
+            { value: "REQUIRES_CHANGES", label: "Modifications requises", description: "Un motif est obligatoire." },
+          ]}
+          onChange={(value: PartnerValidationStatus) => setStatus(value)}
+        />
         <label>
           Commentaire
           <textarea

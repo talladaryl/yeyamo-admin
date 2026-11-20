@@ -13,7 +13,9 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
     return NextResponse.json({ code: "PROXY_PATH_FORBIDDEN", message: "Cette route n’est pas exposée par le proxy administrateur." }, { status: 403 });
   }
 
-  const headers = new Headers({ Authorization: `Bearer ${token}`, Accept: "application/json" });
+  // L'Accept de l'appelant est transmis : la lecture d'une piece KYC demande une
+  // image, pas du JSON. Les appels qui n'en posent pas gardent le comportement JSON.
+  const headers = new Headers({ Authorization: `Bearer ${token}`, Accept: request.headers.get("accept") ?? "application/json" });
   const contentType = request.headers.get("content-type");
   const idempotencyKey = request.headers.get("idempotency-key");
   const correlationId = request.headers.get("x-correlation-id") ?? crypto.randomUUID();
@@ -30,6 +32,10 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const responseHeaders = new Headers();
   const upstreamType = upstream.headers.get("content-type");
   if (upstreamType) responseHeaders.set("Content-Type", upstreamType);
+  for (const name of ["cache-control", "pragma", "content-disposition", "x-content-type-options"]) {
+    const value = upstream.headers.get(name);
+    if (value) responseHeaders.set(name, value);
+  }
   responseHeaders.set("X-Correlation-Id", upstream.headers.get("x-correlation-id") ?? correlationId);
   return new NextResponse(upstream.body, { status: upstream.status, headers: responseHeaders });
 }

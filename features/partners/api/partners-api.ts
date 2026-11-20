@@ -1,4 +1,4 @@
-import { apiFetch, jsonRequest } from "@/lib/api/client";
+import { apiFetch, apiFetchBlob, jsonRequest } from "@/lib/api/client";
 import type { LedgerEntry, Partner, PartnerBalance, PartnerDetail, PartnerDocument, PartnerHistory, PartnerPage, PartnerReview, PartnerValidation } from "@/features/partners/types/partner";
 
 type PartnerSummaryDto = Omit<Partner, "name" | "websiteUrl" | "description">;
@@ -12,9 +12,12 @@ export const partnersApi = {
   detail: (id: string) => apiFetch<PartnerDetailDto>(`/api/v1/admin/partners/${id}`)
     .then((response): PartnerDetail => ({ ...mapPartner(response.partner), kycDocuments: response.kycDocuments, validationHistory: response.validationHistory })),
   kyc: (id: string) => apiFetch<PartnerDocument[]>(`/api/v1/admin/partners/${id}/kyc`),
+  document: (partnerId: string, documentId: string) =>
+    apiFetchBlob(`/api/v1/admin/partners/${partnerId}/kyc/documents/${documentId}`),
   history: (id: string) => apiFetch<PartnerHistory[]>(`/api/v1/admin/partners/${id}/validation-history`),
   validations: (status?: string) => apiFetch<PartnerValidation[]>(`/api/v1/admin/validations/partners${status ? `?status=${encodeURIComponent(status)}` : ""}`),
   review: (id: string, body: PartnerReview) => apiFetch<PartnerValidation>(`/api/v1/admin/validations/partners/${id}/review`, jsonRequest("PATCH", {
+    // SUSPENDED et REINSTATED passent telles quelles : le serveur les reconnait.
     decision: body.status === "NEEDS_INFO" || body.status === "REQUIRES_CHANGES" ? "CORRECTIONS_REQUIRED" : body.status,
     reason: body.reviewComment,
     comment: body.reviewComment

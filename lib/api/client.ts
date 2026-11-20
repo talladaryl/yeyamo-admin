@@ -57,6 +57,19 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}, retried 
   return (await response.json()) as T;
 }
 
+/**
+ * Lit un corps binaire par le proxy administrateur. {@link apiFetch} parse du JSON :
+ * une piece d'identite doit rester un `Blob`, jamais une URL durable.
+ */
+export async function apiFetchBlob(path: string, accept = "image/*"): Promise<Blob> {
+  const response = await fetch(`/api/backend${path}`, { headers: { Accept: accept }, cache: "no-store" });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as ApiErrorPayload;
+    throw new ApiError(response.status, payload.code ?? `HTTP_${response.status}`, payload.message ?? "Le document n’a pas pu être ouvert.", payload.correlationId, payload.details);
+  }
+  return response.blob();
+}
+
 export function jsonRequest(method: string, body?: unknown, headers?: HeadersInit): RequestInit {
   return { method, body: body === undefined ? undefined : JSON.stringify(body), headers };
 }

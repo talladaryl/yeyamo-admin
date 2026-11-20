@@ -1,0 +1,30 @@
+.yy-identity{display:grid;gap:16px;padding:20px;border:1px solid var(--yy-border-subtle);border-radius:var(--yy-radius-md);background:var(--yy-surface)}
+.yy-identity h2{margin:0;font-family:var(--font-heading);font-size:22px}
+.yy-identity-kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.yy-identity-kind{display:grid;gap:4px;justify-items:start;text-align:left;padding:16px;min-height:44px;border:1px solid var(--yy-border);border-radius:var(--yy-radius-md);background:var(--yy-surface);color:inherit;cursor:pointer}
+.yy-identity-kind:disabled{cursor:not-allowed;opacity:.6}
+.yy-identity-kind.is-selected{border-width:2px;border-color:var(--yy-accent);background:var(--yy-accent-soft)}
+.yy-identity-kind-head{display:flex;width:100%;align-items:center;justify-content:space-between}
+.yy-identity-kind svg{color:var(--yy-accent)}
+.yy-identity-kind strong{margin-top:8px;font-size:15px}
+.yy-identity-kind span:last-child{color:var(--yy-text-secondary);font-size:13px}
+.yy-identity-guidance{margin:0;color:var(--yy-text-secondary)}
+.yy-identity-face{display:grid;gap:12px;padding:16px;border:1px solid var(--yy-border-subtle);border-radius:var(--yy-radius-md);background:var(--yy-bg-subtle)}
+.yy-identity-face.is-sent{border-color:var(--yy-accent)}
+.yy-identity-face header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.yy-identity-sent{display:inline-flex;align-items:center;gap:6px;color:var(--yy-accent);font-size:13px;font-weight:700}
+.yy-identity-preview{display:grid;place-items:center;overflow:hidden;aspect-ratio:1.586;border-radius:var(--yy-radius-md);background:var(--yy-media-canvas)}
+.yy-identity-preview.is-passport{aspect-ratio:1.42}
+.yy-identity-preview img{width:100%;height:100%;object-fit:cover}
+.yy-identity-stored{display:inline-flex;align-items:center;gap:6px;color:var(--yy-text-secondary);font-size:13px}
+.yy-identity-progress{margin:0;color:var(--yy-text-secondary);font-size:13px}
+.yy-identity-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--yy-border);border-radius:var(--yy-radius-md);background:var(--yy-surface);color:inherit;font-weight:700;cursor:pointer}
+.yy-identity-action:disabled{cursor:not-allowed;opacity:.5}
+@media(max-width:420px){.yy-identity{padding:16px}.yy-identity-kinds{grid-template-columns:1fr}.yy-identity-action{width:100%}}
+
+/* ---- Bandeau de suspension ------------------------------------------- */
+.yy-partner-suspended{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--yy-danger);border-radius:var(--yy-radius-md);background:var(--yy-accent-soft)}
+.yy-partner-suspended>svg{flex:0 0 auto;color:var(--yy-danger)}
+.yy-partner-suspended div{display:grid;gap:4px}
+.yy-partner-suspended strong{color:var(--yy-danger)}
+.yy-partner-suspended span{color:var(--yy-text-secondary);font-size:14px}

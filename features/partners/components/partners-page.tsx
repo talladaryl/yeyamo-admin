@@ -1,2 +1,120 @@
-"use client";import Link from"next/link";import type{Route}from"next";import{useEffect,useMemo,useState}from"react";import{useQuery}from"@tanstack/react-query";import{partnersApi}from"@/features/partners/api/partners-api";import type{PartnerRow,PartnerValidation}from"@/features/partners/types/partner";import{queryKeys}from"@/lib/query/query-keys";import{useAdminUrlState}from"@/lib/url-state";import{AdminDataTable,type AdminColumn}from"@/components/admin/ui/admin-data-table";import{AdminFilters,AdminPageHeader,AdminSearchInput,AdminSort,AdminStatusBadge}from"@/components/admin/ui/admin-foundation";import{PartnerReviewDialog}from"@/features/partners/components/partner-review-dialog";import{Can}from"@/features/auth/permissions";
-export function PartnersPage(){const{state,update,reset}=useAdminUrlState();const[search,setSearch]=useState(state.search);const[selected,setSelected]=useState<PartnerValidation>();useEffect(()=>{const timer=setTimeout(()=>update({search,page:0}),350);return()=>clearTimeout(timer)},[search]);const list=useQuery({queryKey:queryKeys.partners.list(state),queryFn:()=>partnersApi.list(state.search,state.page,state.size,state.sort)});const validations=useQuery({queryKey:[...queryKeys.partners.all,"validations",state.status],queryFn:()=>partnersApi.validations(state.status)});const rows=useMemo<PartnerRow[]>(()=>{const byId=new Map((validations.data??[]).map(v=>[v.partnerId,v]));return(list.data?.content??[]).map(p=>({...p,validation:byId.get(p.id)}))},[list.data,validations.data]);const columns:AdminColumn<PartnerRow>[]=[{id:"logo",header:"Logo",cell:(p)=><span className="admin-avatar">{p.name[0]}</span>},{id:"partner",header:"Partenaire",cell:(p)=>p.name},{id:"responsible",header:"Responsable",cell:()=>"Non exposé"},{id:"category",header:"Catégorie",cell:(p)=>p.businessType},{id:"location",header:"Ville/Région",cell:()=>"Non exposée"},{id:"kyc",header:"KYC",cell:(p)=><AdminStatusBadge status={p.validation?.status??"NON_SOUMIS"}/>},{id:"status",header:"Statut partenaire",cell:()=>"Non exposé par la liste publique"},{id:"risk",header:"Risk score",cell:(p)=>p.validation?.riskScore??"—"},{id:"places",header:"Établissements",cell:()=>"Non exposés"},{id:"created",header:"Création",cell:(p)=>p.validation?.createdAt?new Date(p.validation.createdAt).toLocaleDateString("fr-FR"):"Non exposée"}];return <div className="admin-feature"><AdminPageHeader title="Partenaires" description="Console partenaire et rapprochement des validations KYC."/><AdminFilters onReset={reset}><AdminSearchInput value={search} onChange={setSearch}/><select value={state.status??""} onChange={(e)=>update({status:e.target.value,page:0})}><option value="">Tous les KYC</option><option>PENDING</option><option>UNDER_REVIEW</option><option>APPROVED</option><option>REJECTED</option><option>NEEDS_INFO</option><option>REQUIRES_CHANGES</option></select><AdminSort value={state.sort} options={[{value:"createdAt,desc",label:"Plus récents"},{value:"tradeName,asc",label:"Nom"}]} onChange={(sort)=>update({sort,page:0})}/></AdminFilters><section className="admin-section-card"><AdminDataTable rows={rows} columns={columns} rowKey={(p)=>p.id} loading={list.isLoading||validations.isLoading} error={list.error??validations.error??undefined} page={state.page} size={state.size} total={list.data?.totalElements} onPageChange={(page)=>update({page})} onSizeChange={(size)=>update({size,page:0})} actions={(p)=><div className="admin-row-actions"><Link href={`/admin/partners/${p.id}` as Route}>Consulter</Link>{p.validation?<Can roles={["ADMIN","SUPER_ADMIN"]}><button onClick={()=>setSelected(p.validation)}>Décider KYC</button></Can>:null}</div>}/></section><PartnerReviewDialog validation={selected} onClose={()=>setSelected(undefined)}/></div>}
+"use client";
+import Link from "next/link";
+import type { Route } from "next";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { partnersApi } from "@/features/partners/api/partners-api";
+import type { PartnerRow, PartnerValidation } from "@/features/partners/types/partner";
+import { queryKeys } from "@/lib/query/query-keys";
+import { useAdminUrlState } from "@/lib/url-state";
+import { AdminDataTable, type AdminColumn } from "@/components/admin/ui/admin-data-table";
+import { AdminFilters, AdminPageHeader, AdminSearchInput, AdminSort, AdminStatusBadge } from "@/components/admin/ui/admin-foundation";
+import { PartnerReviewDialog } from "@/features/partners/components/partner-review-dialog";
+import { allViewed, useViewedDocuments } from "@/features/partners/lib/viewed-documents";
+import { deadlineLabel, isOverdue, oldestFirst } from "@/features/partners/lib/review-deadline";
+import { Can } from "@/features/auth/permissions";
+
+/** Les dossiers qui attendent une décision, traités du plus ancien au plus récent. */
+const PENDING_STATUSES = ["SUBMITTED", "UNDER_REVIEW"];
+
+export function PartnersPage() {
+  const { state, update, reset } = useAdminUrlState();
+  const [search, setSearch] = useState(state.search);
+  const [selected, setSelected] = useState<PartnerValidation>();
+
+  useEffect(() => {
+    const timer = setTimeout(() => update({ search, page: 0 }), 350);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  // Recalcule la garde d'approbation dès qu'une photo est ouverte ailleurs dans la session.
+  useViewedDocuments();
+
+  const list = useQuery({ queryKey: queryKeys.partners.list(state), queryFn: () => partnersApi.list(state.search, state.page, state.size, state.sort) });
+  const validations = useQuery({ queryKey: [...queryKeys.partners.all, "validations", state.status], queryFn: () => partnersApi.validations(state.status) });
+
+  const rows = useMemo<PartnerRow[]>(() => {
+    const byId = new Map((validations.data ?? []).map((item) => [item.partnerId, item]));
+    const mapped = (list.data?.content ?? []).map((partner) => ({ ...partner, validation: byId.get(partner.id) }));
+    // Les dossiers en attente passent devant, du plus ancien envoi au plus récent.
+    const pending = oldestFirst(mapped.filter((partner) => PENDING_STATUSES.includes(partner.status)));
+    const others = mapped.filter((partner) => !PENDING_STATUSES.includes(partner.status));
+    return [...pending, ...others];
+  }, [list.data, validations.data]);
+
+  const selectedDocuments = useQuery({
+    queryKey: [...queryKeys.partners.all, "kyc-documents", selected?.partnerId],
+    queryFn: () => partnersApi.kyc(selected!.partnerId),
+    enabled: Boolean(selected?.partnerId)
+  });
+  const expectedIds = (selectedDocuments.data ?? [])
+    .filter((document) => document.type === "OWNER_IDENTITY")
+    .map((document) => document.id);
+  const canApprove = allViewed(expectedIds);
+
+  const columns: AdminColumn<PartnerRow>[] = [
+    { id: "logo", header: "Logo", cell: (partner) => <span className="admin-avatar">{partner.name[0]}</span> },
+    { id: "partner", header: "Partenaire", cell: (partner) => partner.name },
+    { id: "responsible", header: "Responsable", cell: (partner) => partner.ownerUserId },
+    { id: "category", header: "Catégorie", cell: (partner) => partner.businessType },
+    { id: "kyc", header: "KYC", cell: (partner) => <AdminStatusBadge status={partner.validation?.status ?? partner.status} /> },
+    {
+      id: "deadline",
+      header: "Échéance",
+      cell: (partner) => (
+        <span>
+          {deadlineLabel(partner.submittedAt)}
+          {isOverdue(partner.submittedAt) ? <> <span className="admin-kyc-overdue">En retard</span></> : null}
+        </span>
+      )
+    },
+    { id: "risk", header: "Risk score", cell: (partner) => partner.validation?.riskScore ?? "—" },
+    { id: "created", header: "Création", cell: (partner) => new Date(partner.createdAt).toLocaleDateString("fr-FR") }
+  ];
+
+  return (
+    <div className="admin-feature">
+      <AdminPageHeader title="Partenaires" description="Dossiers partenaires et décision KYC sous 24 heures." />
+      <AdminFilters onReset={reset}>
+        <AdminSearchInput value={search} onChange={setSearch} />
+        <select value={state.status ?? ""} onChange={(event) => update({ status: event.target.value, page: 0 })}>
+          <option value="">Tous les KYC</option>
+          <option>PENDING</option>
+          <option>UNDER_REVIEW</option>
+          <option>APPROVED</option>
+          <option>REJECTED</option>
+          <option>NEEDS_INFO</option>
+          <option>REQUIRES_CHANGES</option>
+          <option>SUSPENDED</option>
+          <option>REINSTATED</option>
+        </select>
+        <AdminSort value={state.sort} options={[{ value: "createdAt,desc", label: "Plus récents" }, { value: "tradeName,asc", label: "Nom" }]} onChange={(sort) => update({ sort, page: 0 })} />
+      </AdminFilters>
+      <section className="admin-section-card">
+        <AdminDataTable
+          rows={rows}
+          columns={columns}
+          rowKey={(partner) => partner.id}
+          loading={list.isLoading || validations.isLoading}
+          error={list.error ?? validations.error ?? undefined}
+          page={state.page}
+          size={state.size}
+          total={list.data?.totalElements}
+          onPageChange={(page) => update({ page })}
+          onSizeChange={(size) => update({ size, page: 0 })}
+          actions={(partner) => (
+            <div className="admin-row-actions">
+              <Link href={`/admin/partners/${partner.id}` as Route}>Consulter</Link>
+              {partner.validation ? (
+                <Can roles={["ADMIN", "SUPER_ADMIN"]}>
+                  <button type="button" onClick={() => setSelected(partner.validation)}>Décider KYC</button>
+                </Can>
+              ) : null}
+            </div>
+          )}
+        />
+      </section>
+      <PartnerReviewDialog validation={selected} canApprove={canApprove} onClose={() => setSelected(undefined)} />
+    </div>
+  );
+}

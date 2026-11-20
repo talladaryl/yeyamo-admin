@@ -2,6 +2,7 @@
 @import "../styles/public.css";
 @import "../styles/passport.css";
 @import "../styles/partner.css";
+@import "../styles/partner-identity.css";
 @import "../styles/partner-bookings.css";
 
 :root {

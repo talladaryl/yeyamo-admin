@@ -49,6 +49,21 @@ export async function userAuthFetch<T>(path: string, init: RequestInit = {}, ret
   return response.json() as Promise<T>;
 }
 
+/**
+ * Envoie un corps `FormData`. {@link userAuthFetch} pose `Content-Type:
+ * application/json` des qu'il y a un corps, ce qui rendrait le multipart
+ * illisible : le navigateur doit poser lui-meme la frontiere.
+ */
+export async function userAuthUpload<T>(path: string, body: FormData, signal?: AbortSignal): Promise<T> {
+  const headers = new Headers({ "X-CSRF-Token": await csrfToken() });
+  const response = await fetch(path, { method: "POST", headers, body, cache: "no-store", signal });
+  if (!response.ok) {
+    const payload = await response.json().catch(() => ({ code: "AUTH_ERROR", message: "Une erreur est survenue.", retryable: false }));
+    throw new UserAuthError(response.status, payload as UserAuthErrorPayload);
+  }
+  return response.json() as Promise<T>;
+}
+
 export function getUserSession() {
   return userAuthFetch<UserSessionView>("/api/user/session");
 }

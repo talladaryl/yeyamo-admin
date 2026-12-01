@@ -15,4 +15,8 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/", "/about", "/feed", "/documentation", "/confidentialite", "/fonctionnalites", "/solutions", "/profils", "/destinations", "/communaute", "/securite", "/application", "/a-propos", "/faq", "/telechargement", "/admin/:path*"] };
+// R2 lot C : `/suppression-compte` rejoint la liste. Le middleware pose
+// `x-yeyamo-lang` sur les pages publiques, que le rendu serveur relit ; une page
+// absente d'ici s'afficherait toujours en francais, meme avec `?lang=en` -- et
+// Google Play attend une page lisible par ses examinateurs.
+export const config = { matcher: ["/", "/about", "/feed", "/documentation", "/confidentialite", "/suppression-compte", "/fonctionnalites", "/solutions", "/profils", "/destinations", "/communaute", "/securite", "/application", "/a-propos", "/faq", "/telechargement", "/admin/:path*"] };

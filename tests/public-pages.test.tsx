@@ -40,7 +40,7 @@ describe("public navigation and languages", () => {
   it("keeps language and anchors in public links without altering external or admin URLs", () => {
     expect(localizedHref("/documentation#support", "en")).toBe("/documentation?lang=en#support");
     expect(localizedHref("/confidentialite?lang=fr", "en")).toBe("/confidentialite?lang=en");
-    expect(localizedHref("mailto:hello@yeyamo.cm", "en")).toBe("mailto:hello@yeyamo.cm");
+    expect(localizedHref("mailto:support@yeyamo.com", "en")).toBe("mailto:support@yeyamo.com");
     expect(localizedHref("/admin", "en")).toBe("/admin");
     expect(getPublicLocale(["en", "fr"])).toBe("fr");
     expect(getPublicLocale("de")).toBe("fr");
@@ -87,7 +87,10 @@ describe("public navigation and languages", () => {
         if (link.hasAttribute("hreflang")) continue;
         const url = new URL(link.getAttribute("href")!, "https://yeyamo.local");
         expect(url.searchParams.get("lang")).toBe(locale);
-        expect(url.pathname === "/" || url.pathname === "/documentation" || url.pathname === "/confidentialite" || Object.hasOwn(publicPages, url.pathname.slice(1))).toBe(true);
+        // R2 lot C : `/suppression-compte` rejoint les destinations internes attendues.
+        // C'est une page publique a part entiere, exigee par Google Play et liee depuis
+        // le pied de page -- pas un lien egare.
+        expect(url.pathname === "/" || url.pathname === "/documentation" || url.pathname === "/confidentialite" || url.pathname === "/suppression-compte" || Object.hasOwn(publicPages, url.pathname.slice(1))).toBe(true);
       }
     }
   });

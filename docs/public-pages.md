@@ -14,7 +14,7 @@ L’accueil conserve son fond et sa mascotte animée. Chaque rubrique a une illu
 
 Les boutons App Store et Google Play comportent leurs logos et des libellés FR/EN. Renseigner `NEXT_PUBLIC_APP_STORE_URL` et `NEXT_PUBLIC_PLAY_STORE_URL` avec les liens HTTPS des fiches officielles puis reconstruire le site. En l’absence de lien, le bouton est désactivé avec la mention « Lien officiel bientôt disponible ».
 
-La page Communauté affiche les trois témoignages déjà présents dans `data.ts`. Les mentions d’exemple ont été retirées à la demande du propriétaire ; cette modification ne vérifie pas leur authenticité. Le footer utilise `Support@yeyamo.com`. Le sommaire de confidentialité est affiché en entier, sans défilement interne.
+La page Communauté affiche les trois témoignages déjà présents dans `data.ts`. Les mentions d’exemple ont été retirées à la demande du propriétaire ; cette modification ne vérifie pas leur authenticité. Le footer utilise `support@yeyamo.com`. Le sommaire de confidentialité est affiché en entier, sans défilement interne.
 
 ## Animation d’introduction
 
@@ -24,7 +24,7 @@ Le tracé se déroule en trois étapes (symbole, nom, signature), sur environ tr
 
 ## Informations à confirmer avant publication de la politique
 
-Le dépôt ne fournit pas l’identité juridique complète du responsable de traitement, son adresse postale, l’inventaire des sous-traitants et pays d’hébergement, ni les durées de conservation métier. Le texte décrit les traitements selon les fonctionnalités utilisées et les critères de conservation, sans inventer ces informations. L’équipe doit compléter ces éléments avec ses pratiques réelles et confirmer l’adresse de contact existante `hello@yeyamo.cm`.
+Le dépôt ne fournit pas l’identité juridique complète du responsable de traitement, son adresse postale, l’inventaire des sous-traitants et pays d’hébergement, ni les durées de conservation métier. Le texte décrit les traitements selon les fonctionnalités utilisées et les critères de conservation, sans inventer ces informations. L’équipe doit compléter ces éléments avec ses pratiques réelles et confirmer l’adresse de contact existante `support@yeyamo.com`.
 
 Les cookies d’administration décrits correspondent à `lib/server/backend.ts`. La langue utilise uniquement un paramètre d’URL. Les liens des boutiques d’applications sont des valeurs d’exemple préexistantes et doivent être remplacés par les liens de publication réels.
 

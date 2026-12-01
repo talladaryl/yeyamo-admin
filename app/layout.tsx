@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import "./globals.css";
 import { AppProviders } from "@/app/providers";
+import { appBaseUrl } from "@/lib/app-url";
 
 const headingFont = localFont({
   src: [
@@ -39,6 +40,9 @@ const bodyFont = localFont({
 });
 
 export const metadata: Metadata = {
+  // R2-008 : base des URL canoniques et des images Open Graph. Sans elle, Next.js
+  // les resout en relatif et un partage de la page d'accueil n'affiche aucune image.
+  metadataBase: new URL(appBaseUrl()),
   title: "YeYamo | Explorer l’Afrique à travers YeYamo.",
   description:
     "Landing page YeYamo haute fidélité mettant en valeur la découverte du Cameroun, les expériences locales et la communauté."

@@ -154,9 +154,9 @@ export const securityCards: InfoCard[] = [
   },
   {
     title: "Signalement et assistance",
-    description: "Un contenu abusif ou une activité suspecte ? Contactez Support@yeyamo.com en décrivant le problème, sans transmettre de mot de passe.",
+    description: "Un contenu abusif ou une activité suspecte ? Contactez support@yeyamo.com en décrivant le problème, sans transmettre de mot de passe.",
     icon: Flag,
-    href: "mailto:Support@yeyamo.com"
+    href: "mailto:support@yeyamo.com"
   },
   {
     title: "Appareils partagés",

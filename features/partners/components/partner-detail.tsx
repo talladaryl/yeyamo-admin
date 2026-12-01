@@ -123,7 +123,7 @@ export function PartnerDetail({ id }: { id: string }) {
       <AdminPageHeader title={value.name} description={`Partenaire ${value.id}`} />
       <AdminTabs tabs={tabs.map((label) => ({ id: label, label }))} active={active} onChange={setActive} />
       <section className="admin-section-card">{content}</section>
-      <PartnerReviewDialog validation={decision} canApprove={canApprove} onClose={() => setDecision(undefined)} />
+      <PartnerReviewDialog validation={decision} canApprove={canApprove} statusBefore={partner.data?.status} onClose={() => setDecision(undefined)} />
       {statusAction ? (
         <PartnerStatusDialog validation={validation} action={statusAction} onClose={() => setStatusAction(undefined)} />
       ) : null}

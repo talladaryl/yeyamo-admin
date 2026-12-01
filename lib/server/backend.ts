@@ -1,19 +1,24 @@
 import type { NextRequest, NextResponse } from "next/server";
 
 import type { AuthResponse } from "@/lib/api/types";
+import { requireBackendBaseUrl } from "@/lib/server/backend-url";
 
 export const ACCESS_COOKIE = "yeyamo_admin_access";
 export const REFRESH_COOKIE = "yeyamo_admin_refresh";
 export const USER_COOKIE = "yeyamo_admin_user";
 
-export const backendBaseUrl = () =>
-  (
-    process.env.API_BASE_URL ??
-    process.env.API_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    process.env.NEXT_PUBLIC_API_BASE_URL ??
-    "http://localhost:8083"
-  ).replace(/\/$/, "");
+/**
+ * URL du backend (R2-007).
+ *
+ * L'ordre de priorité des quatre variables est inchangé, et le repli local aussi — hors
+ * production. Ce qui change : en production, l'absence de variable, ou une variable qui
+ * pointe vers `localhost`, **jette** au lieu de retomber en silence sur
+ * `http://localhost:8083`.
+ *
+ * Le refus arrive normalement au démarrage (`instrumentation.ts`), avant la première
+ * requête. Ce garde-fou-ci couvre le cas où la variable disparaîtrait ensuite.
+ */
+export const backendBaseUrl = () => requireBackendBaseUrl(process.env);
 
 export const privilegedRoles = new Set(["SUPER_ADMIN", "ADMIN", "MODERATOR", "EDITOR", "SUPPORT", "COMMERCIAL"]);
 

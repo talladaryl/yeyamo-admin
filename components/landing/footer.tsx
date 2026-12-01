@@ -29,6 +29,10 @@ export function LandingFooter() {
         <div className="site-footer__column">
           <h3>{t("Ressources")}</h3>
           <a href={href("/documentation#getting-started")}>{t("Guides")}</a>
+          {/* R2 lot C : Google Play exige une page de suppression de compte
+              atteignable sans installer l'application. Elle doit donc etre liee
+              depuis le site, pas seulement connue de son adresse. */}
+          <a href={href("/suppression-compte")}>{t("Supprimer mon compte")}</a>
           <a href={href("/confidentialite")}>{t("Politique de confidentialité")}</a>
           <a href={href("/documentation")}>{t("Documentation")}</a>
           <a href={href("/faq")}>{t("FAQ")}</a>
@@ -38,7 +42,7 @@ export function LandingFooter() {
 
         <div className="site-footer__column">
           <h3>{t("Contact")}</h3>
-          <a href="mailto:Support@yeyamo.com">Support@yeyamo.com</a>
+          <a href="mailto:support@yeyamo.com">support@yeyamo.com</a>
           <a href="tel:+237658940985">{t("+237 658 940 985")}</a>
           <a href="tel:+237676219440">{t("+237 676 219 440")}</a>
           <a href={href("/")}>{t("Yaoundé, Cameroun")}</a>
@@ -56,6 +60,7 @@ export function LandingFooter() {
 
       <div className="site-footer__bottom">
         <p>{t("© 2026 YeYamo. Tous droits réservés.")}</p>
+        <a href={href("/suppression-compte")}>{t("Supprimer mon compte")}</a>
         <div className="site-footer__bottom-links">
           <a href={href("/confidentialite")}>{t("Politique de confidentialité")}</a>
           <a href={href("/securite")}>{t("Sécurité")}</a>

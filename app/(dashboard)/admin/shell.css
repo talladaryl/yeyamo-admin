@@ -49,6 +49,19 @@
 .admin-topbar__trail li:first-child a { display: grid; color: var(--admin-primary); }
 .admin-topbar__trail [aria-current] { overflow: hidden; font-weight: 600; text-overflow: ellipsis; }
 .admin-topbar__actions { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.admin-topbar__search, .admin-topbar__period { display: flex; align-items: center; gap: 12px; height: 46px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
+.admin-topbar__search { width: clamp(180px, 18vw, 276px); padding: 0 16px; }
+.admin-topbar__search > svg { flex: none; }
+.admin-topbar__search input { width: 100%; min-width: 0; border: 0; background: transparent; color: inherit; }
+.admin-topbar__search:focus-within { outline: 3px solid var(--admin-focus); outline-offset: 2px; }
+.admin-app .admin-topbar__search input:focus-visible { outline: 0; }
+.admin-topbar__period { position: relative; }
+.admin-topbar__period svg { position: absolute; pointer-events: none; }
+.admin-topbar__period svg:first-child { left: 16px; }
+.admin-topbar__period svg:last-child { right: 14px; }
+.admin-topbar__period select { height: 100%; padding: 0 42px 0 46px; border: 0; border-radius: 12px; appearance: none; background: transparent; color: inherit; cursor: pointer; }
+/* Liste native : fond et texte explicites, sinon illisible avec un thème sombre du système. */
+.admin-topbar__period option { background: #fff; color: #101828; }
 .admin-topbar .admin-notification-bell > button { width: 46px; height: 46px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
 
 @media (min-width: 1025px) {
@@ -77,7 +90,12 @@
 @media (max-width: 768px) {
   .admin-shell .admin-main { padding: 20px 14px 28px; }
   .admin-topbar { gap: 8px; min-height: 64px; padding: 10px 14px; }
-  .admin-topbar__trail li:not(:last-child), .admin-topbar__trail li:last-child > svg { display: none; }
+  .admin-topbar__search, .admin-topbar__trail li:not(:last-child), .admin-topbar__trail li:last-child > svg { display: none; }
   .admin-topbar__actions { gap: 8px; }
 }
 
+@media (max-width: 480px) {
+  .admin-topbar__period select { width: 46px; padding: 0; color: transparent; }
+  .admin-topbar__period svg:first-child { left: 13px; }
+  .admin-topbar__period svg:last-child { display: none; }
+}

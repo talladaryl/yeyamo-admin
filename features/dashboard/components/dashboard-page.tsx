@@ -2,27 +2,41 @@
 
 import Link from "next/link";
 import type { Route } from "next";
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { CalendarDays, ChartNoAxesColumn, ChevronRight, Clock, Flag, Handshake, MapPin, TrendingUp, Users } from "lucide-react";
 
+import { AdminErrorBoundary } from "@/components/admin/ui/admin-error-boundary";
 import { AdminEmptyState, AdminErrorState, AdminSkeleton } from "@/components/admin/ui/admin-foundation";
 import { FlatStat, type FlatStatTone } from "@/components/admin/ui/flat-stat";
 import { useCan } from "@/features/auth/permissions";
-import { formatCount, formatScore, parseDashboard } from "@/features/dashboard/lib/dashboard-view";
+import { countMatching, formatCount, formatScore, parseDashboard, placeLookup, totalCount, type Count, type DashboardView } from "@/features/dashboard/lib/dashboard-view";
 import { eventsApi } from "@/features/events/api/events-api";
-import { moderationApi } from "@/features/moderation/api/moderation-api";
+import { REPORTS_LIMIT, moderationApi } from "@/features/moderation/api/moderation-api";
 import { partnersApi } from "@/features/partners/api/partners-api";
 import { PLACES_FETCH_LIMIT, placesApi } from "@/features/places/api";
 import { platformUsersApi } from "@/features/users/api/platform-users-api";
 import { adminApi } from "@/lib/api/admin-api";
+import { toListResponse, type ListResponse } from "@/lib/api/list-response";
 import { getModuleByHref } from "@/lib/admin-config";
-import { queryKeys } from "@/lib/query/query-keys";
 
 const PENDING_KYC = new Set(["PENDING", "UNDER_REVIEW"]);
-const REPORTS_LIMIT = 200;
 const POPULAR_SHOWN = 10;
 const UNAVAILABLE = "Indisponible";
+
+/*
+ * Chaque requête normalise et vérifie sa réponse dans son queryFn : un format inattendu devient
+ * une erreur de cette requête seulement. Les clés « dashboard » sont propres à cette page, pour ne
+ * pas mêler ces données normalisées au cache brut des autres pages.
+ */
+const dashboardQueries = {
+  users: async (): Promise<Count> => totalCount(toListResponse(await platformUsersApi.list({ page: 0, size: 1 }), "liste des utilisateurs"), 1),
+  events: async (): Promise<Count> => totalCount(toListResponse(await eventsApi.list({ page: 0, size: 1 }), "liste des événements"), 1),
+  places: async (): Promise<ListResponse<unknown>> => toListResponse(await placesApi.list({}), "catalogue des lieux"),
+  pendingPartners: async (): Promise<Count> => countMatching(toListResponse(await partnersApi.validations(), "dossiers partenaires"), (item) => PENDING_KYC.has(String(item.status))),
+  openReports: async (): Promise<Count> => countMatching(await moderationApi.reports("OPEN"), (item) => item.status === "OPEN", REPORTS_LIMIT),
+  analytics: async (): Promise<DashboardView> => parseDashboard(await adminApi.analytics.dashboard()),
+};
 
 /** Accès au module, d'après les rôles déclarés dans la navigation. */
 function useModuleAccess(href: string) {
@@ -37,70 +51,83 @@ export function DashboardPage() {
   const canModeration = useModuleAccess("/admin/moderation");
   const canAnalytics = useModuleAccess("/admin/analytics");
 
-  // Chaque requête est indépendante : un échec ne touche que la carte ou le bloc qui l'utilise.
-  const users = useQuery({ queryKey: queryKeys.users.list({ view: "dashboard-total" }), queryFn: () => platformUsersApi.list({ page: 0, size: 1 }), enabled: canUsers });
-  const events = useQuery({ queryKey: queryKeys.events.list({ view: "dashboard-total" }), queryFn: () => eventsApi.list({ page: 0, size: 1 }), enabled: canEvents });
-  const partners = useQuery({ queryKey: [...queryKeys.partners.all, "validations", undefined], queryFn: () => partnersApi.validations(), enabled: canPartners });
-  const reports = useQuery({ queryKey: queryKeys.moderation.list({ status: "OPEN" }), queryFn: () => moderationApi.reports("OPEN"), enabled: canModeration });
-  const analytics = useQuery({ queryKey: queryKeys.analytics.detail("dashboard"), queryFn: adminApi.analytics.dashboard, enabled: canAnalytics });
-
-  const view = useMemo(() => analytics.data === undefined ? undefined : parseDashboard(analytics.data), [analytics.data]);
-  // Même clé que la page Lieux : la liste est partagée en cache. Elle sert aussi à nommer les lieux populaires.
-  const places = useQuery({ queryKey: queryKeys.catalog.list({ type: "PLACE", view: "places" }), queryFn: () => placesApi.list({}), enabled: canPlaces || Boolean(view?.popularPlaces.length) });
+  const users = useQuery({ queryKey: ["dashboard", "users"], queryFn: dashboardQueries.users, enabled: canUsers });
+  const events = useQuery({ queryKey: ["dashboard", "events"], queryFn: dashboardQueries.events, enabled: canEvents });
+  const partners = useQuery({ queryKey: ["dashboard", "pending-partners"], queryFn: dashboardQueries.pendingPartners, enabled: canPartners });
+  const reports = useQuery({ queryKey: ["dashboard", "open-reports"], queryFn: dashboardQueries.openReports, enabled: canModeration });
+  const analytics = useQuery({ queryKey: ["dashboard", "analytics"], queryFn: dashboardQueries.analytics, enabled: canAnalytics });
+  // Sert aussi à nommer les lieux populaires.
+  const places = useQuery({ queryKey: ["dashboard", "places"], queryFn: dashboardQueries.places, enabled: canPlaces || Boolean(analytics.data?.popularPlaces.length) });
 
   useEffect(() => {
-    if (process.env.NODE_ENV !== "production" && view?.ignored.length) console.info("[dashboard] éléments ignorés de /analytics/admin/dashboard :", view.ignored);
-  }, [view]);
-
-  const pendingPartners = partners.data?.filter((item) => PENDING_KYC.has(item.status)).length;
-  const openReports = reports.data?.filter((item) => item.status === "OPEN").length;
+    if (process.env.NODE_ENV !== "production" && analytics.data?.ignored.length) console.info("[dashboard] éléments ignorés de /analytics/admin/dashboard :", analytics.data.ignored);
+  }, [analytics.data]);
 
   return <div className="dashboard">
     <section className="dashboard-stats" aria-label="Indicateurs">
-      {canUsers ? <Stat query={users} tone="green" icon={<Users size={28} />} label="Utilisateurs" value={(data) => formatCount(data.totalElements)} /> : null}
-      {canPlaces ? <Stat query={places} tone="red" icon={<MapPin size={28} />} label="Lieux" value={(data) => formatCount(data.length, data.length >= PLACES_FETCH_LIMIT)} /> : null}
-      {canEvents ? <Stat query={events} tone="gray" icon={<CalendarDays size={28} />} label="Événements" value={(data) => formatCount(data.totalElements)} /> : null}
-      {canPartners ? <Stat query={partners} tone="orange" icon={<Clock size={28} />} label="Partenaires en attente" value={() => formatCount(pendingPartners ?? 0)} /> : null}
-      {view?.kpis.map((kpi) => <FlatStat key={kpi.name} tone="gray" icon={<ChartNoAxesColumn size={28} />} value={formatCount(kpi.value)} label={kpi.label} />)}
+      {canUsers ? <Stat query={users} tone="green" icon={<Users size={28} />} label="Utilisateurs" /> : null}
+      {canPlaces ? <Stat query={places} count={places.data ? totalCount(places.data, PLACES_FETCH_LIMIT) : undefined} tone="red" icon={<MapPin size={28} />} label="Lieux" /> : null}
+      {canEvents ? <Stat query={events} tone="gray" icon={<CalendarDays size={28} />} label="Événements" /> : null}
+      {canPartners ? <Stat query={partners} tone="orange" icon={<Clock size={28} />} label="Partenaires en attente" /> : null}
+      {analytics.data?.kpis.map((kpi) => <FlatStat key={kpi.name} tone="gray" icon={<ChartNoAxesColumn size={28} />} value={formatCount(kpi.value)} label={kpi.label} />)}
     </section>
 
     <div className="dashboard-blocks">
-      {canAnalytics ? <section className="dashboard-card" aria-labelledby="dashboard-popular">
-        <header className="dashboard-card__header"><TrendingUp size={20} aria-hidden="true" /><h2 id="dashboard-popular">Lieux populaires</h2></header>
+      {canAnalytics ? <Block id="dashboard-popular" title="Lieux populaires" icon={<TrendingUp size={20} aria-hidden="true" />}>
         {analytics.isLoading ? <AdminSkeleton rows={5} />
           : analytics.error ? <AdminErrorState error={analytics.error} onRetry={() => void analytics.refetch()} />
-          : !view?.popularPlaces.length ? <AdminEmptyState title="Pas encore de données sur la période" description="Les lieux les plus consultés apparaîtront ici dès que des visites auront été enregistrées." />
-          : <PopularList entries={view.popularPlaces} places={places.data} />}
-      </section> : null}
+          : !analytics.data?.popularPlaces.length ? <AdminEmptyState title="Pas encore de données sur la période" description="Les lieux les plus consultés apparaîtront ici dès que des visites auront été enregistrées." />
+          : <PopularList entries={analytics.data.popularPlaces} places={places.data} />}
+      </Block> : null}
 
-      {canPartners || canModeration ? <section className="dashboard-card" aria-labelledby="dashboard-todo">
-        <header className="dashboard-card__header"><Flag size={20} aria-hidden="true" /><h2 id="dashboard-todo">À traiter</h2></header>
+      {canPartners || canModeration ? <Block id="dashboard-todo" title="À traiter" icon={<Flag size={20} aria-hidden="true" />}>
         <ul className="dashboard-todo">
-          {canPartners ? <TodoItem query={partners} icon={<Handshake size={20} />} label="Dossiers partenaires en attente" count={pendingPartners} href="/admin/partners?status=PENDING" /> : null}
-          {canModeration ? <TodoItem query={reports} icon={<Flag size={20} />} label="Signalements ouverts" count={openReports} capped={(reports.data?.length ?? 0) >= REPORTS_LIMIT} href="/admin/moderation" /> : null}
+          {canPartners ? <TodoItem query={partners} icon={<Handshake size={20} />} label="Dossiers partenaires en attente" href="/admin/partners?status=PENDING" /> : null}
+          {canModeration ? <TodoItem query={reports} icon={<Flag size={20} />} label="Signalements ouverts" href="/admin/moderation" /> : null}
         </ul>
-      </section> : null}
+      </Block> : null}
     </div>
   </div>;
 }
 
-function Stat<T>({ query, tone, icon, label, value }: { query: UseQueryResult<T>; tone: FlatStatTone; icon: ReactNode; label: string; value: (data: T) => string }) {
-  // Pendant le chargement, « — » comme sur la page Lieux ; en cas d'échec, « — » et « Indisponible ».
-  return <FlatStat tone={tone} icon={icon} label={label} value={query.data !== undefined && !query.error ? value(query.data) : "—"} note={query.error ? UNAVAILABLE : undefined} />;
+function Block({ id, title, icon, children }: { id: string; title: string; icon: ReactNode; children: ReactNode }) {
+  return <section className="dashboard-card" aria-labelledby={id}>
+    <header className="dashboard-card__header">{icon}<h2 id={id}>{title}</h2></header>
+    <AdminErrorBoundary name={title} fallback={(reset) => <AdminErrorState error="Ce bloc n’a pas pu s’afficher." onRetry={reset} />}>{children}</AdminErrorBoundary>
+  </section>;
 }
 
-function TodoItem({ query, icon, label, count, capped = false, href }: { query: UseQueryResult<unknown>; icon: ReactNode; label: string; count?: number; capped?: boolean; href: string }) {
-  const failed = Boolean(query.error);
+type StatProps = { query: UseQueryResult<unknown>; count?: Count; tone: FlatStatTone; icon: ReactNode; label: string };
+
+/** Le garde-fou entoure le calcul de la valeur : même une donnée imprévue ne touche que cette carte. */
+function Stat(props: StatProps) {
+  return <AdminErrorBoundary name={props.label} fallback={() => <FlatStat tone={props.tone} icon={props.icon} label={props.label} value="—" note={UNAVAILABLE} />}><StatCard {...props} /></AdminErrorBoundary>;
+}
+
+/** `count` remplace `query.data` quand la carte ne lit pas directement un Count. */
+function StatCard({ query, count, tone, icon, label }: StatProps) {
+  const value = count ?? (query.data as Count | undefined);
+  // Pendant le chargement, « — » comme sur la page Lieux ; en cas d'échec, « — » et « Indisponible ».
+  return <FlatStat tone={tone} icon={icon} label={label} value={!query.error && value ? formatCount(value.value, value.capped) : "—"} note={query.error ? UNAVAILABLE : undefined} />;
+}
+
+type TodoProps = { query: UseQueryResult<Count>; icon: ReactNode; label: string; href: string };
+
+function TodoItem(props: TodoProps) {
+  return <AdminErrorBoundary name={props.label} fallback={() => <TodoRow {...props} failed />}><TodoRow {...props} failed={Boolean(props.query.error)} /></AdminErrorBoundary>;
+}
+
+function TodoRow({ query, icon, label, href, failed }: TodoProps & { failed: boolean }) {
   return <li>
     <span className="dashboard-todo__icon" aria-hidden="true">{icon}</span>
     <span className="dashboard-todo__label">{label}{failed ? <small>{UNAVAILABLE}</small> : null}</span>
-    <strong>{failed || count === undefined ? "—" : formatCount(count, capped)}</strong>
+    <strong>{failed || !query.data ? "—" : formatCount(query.data.value, query.data.capped)}</strong>
     <Link href={href as Route} aria-label={`Voir : ${label}`}><ChevronRight size={18} aria-hidden="true" /></Link>
   </li>;
 }
 
-function PopularList({ entries, places }: { entries: ReturnType<typeof parseDashboard>["popularPlaces"]; places?: { id: string; name: string; city?: string | null }[] }) {
-  const byId = new Map((places ?? []).map((place) => [place.id, place]));
+function PopularList({ entries, places }: { entries: DashboardView["popularPlaces"]; places?: ListResponse<unknown> }) {
+  const byId = placeLookup(places);
   return <ol className="dashboard-popular">
     {entries.slice(0, POPULAR_SHOWN).map((entry, index) => {
       const place = byId.get(entry.placeId);

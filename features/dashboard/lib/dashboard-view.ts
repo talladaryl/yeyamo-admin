@@ -4,6 +4,8 @@
  * signalé dans `ignored` (journalisé en développement) et n'est jamais affiché.
  */
 
+import { isTruncated, type ListResponse } from "@/lib/api/list-response";
+
 export type PopularPlaceEntry = { placeId: string; name?: string; region?: string; score: number; views?: number };
 export type PlatformKpi = { name: string; label: string; value: number };
 export type DashboardView = { popularPlaces: PopularPlaceEntry[]; kpis: PlatformKpi[]; ignored: string[] };
@@ -60,6 +62,30 @@ export function parseDashboard(raw: unknown, labels: Record<string, string> = KP
     .sort((a, b) => b.score - a.score);
   const kpis = platformKpis(Array.isArray(raw.latestKpis) ? raw.latestKpis : [], labels, ignored);
   return { popularPlaces, kpis, ignored: [...ignored] };
+}
+
+/** Valeur d'une carte : nombre et indication « peut-être davantage ». */
+export type Count = { value: number; capped: boolean };
+
+/** Total d'une liste : `totalElements` s'il est fourni, sinon les éléments reçus (« + » si la page est pleine). */
+export function totalCount(list: ListResponse<unknown>, limit?: number): Count {
+  return list.serverTotal ? { value: list.total, capped: false } : { value: list.items.length, capped: isTruncated(list, limit) };
+}
+
+/** Éléments reçus qui vérifient `predicate` ; « + » si la liste reçue peut être incomplète. */
+export function countMatching(list: ListResponse<unknown>, predicate: (item: Record<string, unknown>) => boolean, limit?: number): Count {
+  return { value: list.items.filter((item) => isRecord(item) && predicate(item)).length, capped: isTruncated(list, limit) };
+}
+
+/** Nom et ville des lieux reçus, indexés par identifiant ; les éléments mal formés sont ignorés. */
+export function placeLookup(list?: ListResponse<unknown>) {
+  const places = new Map<string, { name?: string; city?: string }>();
+  for (const item of list?.items ?? []) {
+    if (!isRecord(item)) continue;
+    const id = text(item.id);
+    if (id) places.set(id, { name: text(item.name), city: text(item.city) });
+  }
+  return places;
 }
 
 /** Nombre affiché, « + » quand la source plafonne la liste. */

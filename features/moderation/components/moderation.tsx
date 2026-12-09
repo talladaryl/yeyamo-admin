@@ -75,7 +75,7 @@ export function ModerationPage() {
       </AdminFilters>
       <section className="admin-section-card">
         <AdminDataTable
-          rows={query.data ?? []}
+          rows={query.data?.items ?? []}
           columns={columns}
           rowKey={(r) => r.id}
           loading={query.isLoading}

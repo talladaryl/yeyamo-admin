@@ -6,9 +6,10 @@ import type { Route } from "next";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  BookOpenText, Bookmark, Building2, CalendarDays, ChartColumn, ChevronDown, CreditCard, Drama, Flag, Folder,
-  Handshake, House, Layers, LogOut, Mail, Map, MapPin, Megaphone, MessageSquareText, MessagesSquare, Percent,
-  Search, Settings, ShieldAlert, ShieldCheck, Star, Tag, Ticket, UserCog, Users, type LucideIcon,
+  BookOpenText, Bookmark, Building2, CalendarCheck, CalendarDays, ChartColumn, ChevronDown, CreditCard, Drama, Flag, Folder,
+  Handshake, House, Layers, LibraryBig, LogOut, Mail, Map, MapPin, Megaphone, MessageCircle, MessageSquareText, MessagesSquare,
+  Percent, Search, Settings, Shield, ShieldAlert, ShieldCheck, SlidersHorizontal, Star, Tag, Target, Ticket, UserCog, Users,
+  UsersRound, Wallet, type LucideIcon,
 } from "lucide-react";
 
 import { can } from "@/features/auth/permissions";
@@ -27,6 +28,13 @@ const icons: Record<string, LucideIcon> = {
   "/admin/promotions": Tag, "/admin/newsletter": Mail, "/admin/messages": MessagesSquare, "/admin/payments": CreditCard,
   "/admin/commissions": Percent, "/admin/ledger": BookOpenText, "/admin/search-discovery": Search,
   "/admin/analytics": ChartColumn, "/admin/settings": Settings,
+};
+
+/** Icône de chaque groupe, choisie selon son sujet ; Folder pour un groupe inconnu. */
+const groupIcons: Record<string, LucideIcon> = {
+  "Contenu & catalogue": LibraryBig, "Utilisateurs & accès": UsersRound, "Réservations & avis": CalendarCheck,
+  "Modération & sécurité": Shield, "Engagement & marketing": Target, "Communication": MessageCircle,
+  "Finance": Wallet, "Pilotage & configuration": SlidersHorizontal,
 };
 
 type SidebarProps = { open: boolean; collapsed: boolean; onClose: () => void; onLogout: () => void };
@@ -64,11 +72,12 @@ export function Sidebar({ open, collapsed, onClose, onLogout }: SidebarProps) {
         {groups.map((group, index) => {
           const expanded = collapsed || Boolean(openGroups[group.title]);
           const id = `admin-sidebar-group-${index}`;
+          const GroupIcon = groupIcons[group.title] ?? Folder;
           return <section key={group.title} className="admin-sidebar__group" aria-label={group.title}>
             <button type="button" className="admin-sidebar__group-title" aria-expanded={expanded} aria-controls={id} onClick={() => setOpenGroups((current) => ({ ...current, [group.title]: !current[group.title] }))}>
-              <span>{group.title}</span><ChevronDown size={18} aria-hidden="true" />
+              <GroupIcon className="admin-sidebar__group-icon" size={18} aria-hidden="true" /><span>{group.title}</span><ChevronDown className="admin-sidebar__chevron" size={18} aria-hidden="true" />
             </button>
-            <div id={id} hidden={!expanded}>{group.modules.map(item)}</div>
+            <div id={id} className="admin-sidebar__group-links" hidden={!expanded}>{group.modules.map(item)}</div>
           </section>;
         })}
       </nav>
@@ -89,7 +98,7 @@ export function Sidebar({ open, collapsed, onClose, onLogout }: SidebarProps) {
 function SidebarItem({ module, active, collapsed, onSelect }: { module: AdminModule; active: boolean; collapsed: boolean; onSelect: () => void }) {
   const Icon = icons[module.href] ?? Folder;
   return <Link href={module.href as Route} className={cn("admin-sidebar__link", active && "is-active")} onClick={onSelect} aria-current={active ? "page" : undefined} aria-label={collapsed ? module.label : undefined} title={collapsed ? module.label : undefined}>
-    <Icon size={20} aria-hidden="true" />
+    <Icon size={18} aria-hidden="true" />
     <span className="admin-sidebar__label">{module.label}</span>
     {module.badge ? <span className="admin-sidebar__badge">{module.badge}</span> : null}
   </Link>;

@@ -4,7 +4,7 @@
 .admin-shell { min-width: 0; min-height: 100vh; }
 .admin-shell .admin-main { padding: 28px 24px 32px; }
 
-.admin-sidebar { position: sticky; top: 0; z-index: 40; display: flex; flex-direction: column; gap: 20px; width: var(--admin-sidebar-width); height: 100vh; height: 100dvh; padding: 24px 14px 20px; border-right: 1px solid #e5e7eb; background: #fff; color: #101828; }
+.admin-sidebar { position: sticky; top: 0; z-index: 40; display: flex; flex-direction: column; gap: 20px; width: var(--admin-sidebar-width); height: 100vh; height: 100dvh; padding: 24px 14px 20px; border-right: 1px solid #eef0f3; background: #fff; box-shadow: 4px 0 16px rgba(15, 23, 42, .06); color: #101828; }
 .admin-sidebar a { color: inherit; text-decoration: none; }
 .admin-sidebar__brand { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
 .admin-sidebar__logo { flex: 0 0 56px; width: 56px; height: 56px; overflow: hidden; }
@@ -14,18 +14,29 @@
 .admin-sidebar__brand strong { color: var(--admin-primary); font-size: 1.6rem; line-height: 1.25; letter-spacing: -.02em; }
 .admin-sidebar__brand small { font-size: 11px; letter-spacing: -.01em; }
 
-.admin-sidebar__nav { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #e5e7eb transparent; }
-.admin-sidebar__link { position: relative; display: flex; align-items: center; gap: 18px; min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: .98rem; }
+.admin-sidebar__nav { display: flex; flex: 1; flex-direction: column; gap: 4px; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: #e5e7eb transparent; }
+
+/* Lien de premier niveau (tableau de bord) : aligné sur les titres de groupe. */
+.admin-sidebar .admin-sidebar__link { display: flex; flex: none; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 12px; color: #334155; font-size: 14px; font-weight: 600; }
 .admin-sidebar__link > svg { flex: none; }
-.admin-sidebar__link:hover { background: #f9fafb; }
-.admin-sidebar .admin-sidebar__link.is-active { background: #fef2f2; color: var(--admin-primary); font-weight: 600; }
-.admin-sidebar__link.is-active::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 2px; background: var(--admin-primary); }
+.admin-sidebar .admin-sidebar__link:hover { background: #f8fafc; }
+.admin-sidebar .admin-sidebar__link.is-active { background: #fef2f2; color: #b91c1c; font-weight: 600; }
 .admin-sidebar__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-sidebar__badge { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #f2f4f7; color: #475467; font-size: .72rem; font-weight: 600; }
-.admin-sidebar .admin-sidebar__group-title { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 10px; background: transparent; color: #475467; font-size: .84rem; text-align: left; text-transform: uppercase; cursor: pointer; }
-.admin-sidebar .admin-sidebar__group-title:hover { color: #101828; }
-.admin-sidebar__group-title svg { flex: none; transition: transform .16s ease; }
-.admin-sidebar__group-title[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Titres de groupe : icône, libellé en casse normale, chevron qui pivote à l'ouverture. */
+.admin-sidebar .admin-sidebar__group-title { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: #334155; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+.admin-sidebar .admin-sidebar__group-title:hover { background: #f8fafc; }
+.admin-sidebar__group-title > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-sidebar__group-title svg { flex: none; }
+.admin-sidebar__chevron { color: #64748b; transition: transform .16s ease; }
+.admin-sidebar__group-title[aria-expanded="true"] .admin-sidebar__chevron { transform: rotate(180deg); }
+
+/* Liens d'un groupe : décalés pour commencer sous le texte du titre (12 + 18 + 10 = 40 px). */
+.admin-sidebar__group-links { display: grid; gap: 2px; padding-top: 2px; }
+.admin-sidebar__group-links[hidden] { display: none; }
+.admin-sidebar__group-links .admin-sidebar__link { min-height: 36px; padding: 0 12px 0 40px; color: #475569; font-weight: 500; }
+.admin-sidebar .admin-sidebar__group-links .admin-sidebar__link.is-active { color: #b91c1c; font-weight: 600; }
 
 .admin-sidebar__account { display: grid; gap: 14px; padding: 14px; border: 1px solid #e5e7eb; border-radius: 14px; }
 .admin-sidebar__identity { display: flex; align-items: center; gap: 12px; min-width: 0; }

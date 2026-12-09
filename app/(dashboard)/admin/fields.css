@@ -180,3 +180,22 @@
   background: #fef2f2;
   color: #b91c1c;
 }
+
+/* ---- Pagination : Précédent / Suivant à la hauteur des champs, style des boutons secondaires. ---- */
+.admin-app .admin-pagination button {
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 12px;
+  background: #fff;
+  color: #344054;
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.admin-app .admin-pagination button:hover:not(:disabled) {
+  border-color: #98a2b3;
+  background: #f9fafb;
+}

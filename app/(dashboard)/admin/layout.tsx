@@ -7,6 +7,7 @@ import { AdminProviders } from "@/components/admin/admin-providers";
 import "./admin.css";
 import "./shell.css";
 import "./flat-stat.css";
+import "./fields.css";
 
 export const metadata: Metadata = {
   title: "YeYamo Administration",

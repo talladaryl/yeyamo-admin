@@ -1,0 +1,114 @@
+/*
+ * Champs des barres de filtres (recherche, listes déroulantes, champs texte et dates) :
+ * fond plat sans contour, anneau rouge discret au focus. Le bloc qui les contient garde sa bordure.
+ */
+
+.admin-app :is(
+  .admin-filters input:not([type="checkbox"], [type="radio"], [type="range"], .admin-search-input__field),
+  .admin-filters select,
+  .admin-date-range input,
+  .admin-search-input,
+  .places-search,
+  .places-select select
+) {
+  box-sizing: border-box;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  outline: 0;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  box-shadow: none;
+  transition: background-color .15s ease, box-shadow .15s ease;
+}
+
+/* Survol */
+.admin-app :is(
+  .admin-filters input:not([type="checkbox"], [type="radio"], [type="range"], .admin-search-input__field),
+  .admin-filters select,
+  .admin-date-range input,
+  .places-select select
+):hover:not(:focus),
+.admin-app :is(.admin-search-input, .places-search):hover:not(:focus-within) {
+  background-color: #e9eef4;
+}
+
+/* Focus clavier ou souris : pas de contour natif, fond blanc + anneau rouge 2 px à 30 %. */
+.admin-app :is(
+  .admin-filters input:not([type="checkbox"], [type="radio"], [type="range"], .admin-search-input__field),
+  .admin-filters select,
+  .admin-date-range input,
+  .places-select select
+):focus,
+.admin-app :is(.admin-search-input, .places-search):focus-within {
+  outline: 0;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, .3);
+}
+
+/* Recherche : un seul niveau, la loupe est dans le champ. */
+.admin-app :is(.admin-search-input, .places-search) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #64748b;
+}
+.admin-app .admin-filters .admin-search-input input,
+.admin-app .admin-search-input input,
+.admin-app .places-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #0f172a;
+  box-shadow: none;
+}
+.admin-app .admin-filters .admin-search-input input:is(:hover, :focus, :focus-visible),
+.admin-app .places-search input:is(:hover, :focus, :focus-visible) {
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Listes déroulantes : flèche Lucide ChevronDown à la place de la flèche native. */
+/* .admin-app répété : passe devant le padding commun ci-dessus. */
+.admin-app.admin-app .admin-filters select {
+  padding-right: 40px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 18px 18px;
+  cursor: pointer;
+}
+.admin-app.admin-app .places-select select { padding-right: 44px; }
+
+/* Options lisibles quel que soit le thème de Windows. */
+.admin-app :is(.admin-filters select, .admin-date-range input, .places-select select) { color-scheme: light; }
+.admin-app :is(.admin-filters, .places-filters, .places-toolbar) option { background: #fff; color: #0f172a; }
+
+/* Réinitialiser : bouton texte, sans contour. */
+.admin-app .admin-filters__reset,
+.admin-app .places .places-reset {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #b91c1c;
+  font-weight: 600;
+  box-shadow: none;
+}
+.admin-app .admin-filters__reset:hover,
+.admin-app .places .places-reset:hover {
+  border: 0;
+  background: #fef2f2;
+  color: #b91c1c;
+}

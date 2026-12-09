@@ -8,13 +8,6 @@
 .places-create:hover { background: var(--admin-primary-strong); }
 
 .places-stats { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.05fr; gap: 18px; }
-.places-stat { display: flex; align-items: center; gap: 18px; min-height: 100px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; }
-.places-stat__icon { display: grid; flex: 0 0 68px; place-items: center; height: 68px; border-radius: 12px; }
-.places-stat__icon[data-tone="red"] { background: #fef2f2; color: #d90416; }
-.places-stat__icon[data-tone="green"] { background: #ecfdf3; color: #067647; }
-.places-stat__icon[data-tone="orange"] { background: #fffaeb; color: #b54708; }
-.places-stat__icon[data-tone="gray"] { background: #f2f4f7; color: #475467; }
-.places-stat strong { font-size: 1.75rem; line-height: 1.2; }
 .places-note { color: #667085; font-size: .86rem; }
 
 .places-filters { display: grid; grid-template-columns: 2.4fr 1fr 1.6fr 1.7fr auto; gap: 16px; }
@@ -84,8 +77,6 @@
   .places-header h2 { font-size: 2.1rem; }
   .places-create { justify-content: center; width: 100%; }
   .places-stats { gap: 12px; }
-  .places-stat { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .places-stat__icon { flex-basis: 48px; width: 48px; height: 48px; }
   .places-filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .places-reset { min-height: 44px; }
   .places-toolbar { flex-direction: column; align-items: stretch; }

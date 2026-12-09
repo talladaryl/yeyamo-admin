@@ -4,11 +4,12 @@
 import Link from "next/link";
 import type { Route } from "next";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronLeft, ChevronRight, CircleCheck, CircleOff, Clock, Eye, Image as ImageIcon, MapPin, Pencil, Plus, RotateCw, Search, Table2 } from "lucide-react";
 
 import { AdminEmptyState, AdminErrorState, AdminSkeleton } from "@/components/admin/ui/admin-foundation";
+import { FlatStat } from "@/components/admin/ui/flat-stat";
 import { RowActionsMenu } from "@/components/admin/ui/row-actions-menu";
 import { useCan } from "@/features/auth/permissions";
 import { geographyApi } from "@/features/geography/api/geography-api";
@@ -71,10 +72,10 @@ export function PlacesPage() {
     </header>
 
     <section className="places-stats" aria-label="Compteurs des lieux">
-      <Stat tone="red" icon={<MapPin size={28} />} value={counter(counts.total)} label="Total" />
-      <Stat tone="green" icon={<CircleCheck size={28} />} value={counter(counts.published)} label="Publiés" />
-      <Stat tone="orange" icon={<Clock size={28} />} value={counter(counts.pending)} label="En attente de validation" />
-      <Stat tone="gray" icon={<CircleOff size={28} />} value={counter(counts.disabled)} label="Désactivés" />
+      <FlatStat tone="red" icon={<MapPin size={28} />} value={counter(counts.total)} label="Total" />
+      <FlatStat tone="green" icon={<CircleCheck size={28} />} value={counter(counts.published)} label="Publiés" />
+      <FlatStat tone="orange" icon={<Clock size={28} />} value={counter(counts.pending)} label="En attente de validation" />
+      <FlatStat tone="gray" icon={<CircleOff size={28} />} value={counter(counts.disabled)} label="Désactivés" />
     </section>
     {truncated ? <p className="places-note">Le catalogue renvoie au maximum {PLACES_FETCH_LIMIT} lieux par requête : les compteurs sont des minimums. La recherche, la région et la catégorie interrogent tout le catalogue ; le statut, la période et le tri portent sur les lieux reçus.</p> : null}
 
@@ -156,9 +157,6 @@ function useSearchField(urlValue: string, commit: (value: string) => void) {
   return [value, change] as const;
 }
 
-function Stat({ tone, icon, value, label }: { tone: "red" | "green" | "orange" | "gray"; icon: ReactNode; value: string; label: string }) {
-  return <article className="places-stat"><span className="places-stat__icon" data-tone={tone} aria-hidden="true">{icon}</span><div><strong>{value}</strong><p>{label}</p></div></article>;
-}
 
 function Select({ label, value, options, onChange }: { label: string; value?: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
   return <span className="places-select"><select aria-label={label} value={value ?? ""} onChange={(event) => onChange(event.target.value)}><option value="">{label}</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select><ChevronDown size={18} aria-hidden="true" /></span>;

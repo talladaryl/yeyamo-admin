@@ -38,7 +38,7 @@ export type AdminModule = {
 
 export const adminNavigation: AdminModule[] = [
   {
-    label: "Dashboard",
+    label: "Tableau de bord",
     href: "/admin",
     roles: ["SUPER_ADMIN", "ADMIN", "MODERATOR", "EDITOR", "SUPPORT", "COMMERCIAL"],
     domain: "core",
@@ -150,7 +150,7 @@ export const adminNavigation: AdminModule[] = [
     primaryAction: "Gérer les villes"
   },
   {
-    label: "Catégories lieux",
+    label: "Catégories de lieux",
     href: "/admin/place-categories",
     roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"],
     domain: "operations",
@@ -339,6 +339,10 @@ export const navigationDomains: Record<AdminModule["domain"], string> = {
   growth: "Croissance",
   governance: "Gouvernance"
 };
+
+export function isModuleActive(module: AdminModule, pathname: string) {
+  return pathname === module.href || (module.href !== "/admin" && pathname.startsWith(`${module.href}/`));
+}
 
 export function getModuleByHref(href: string) {
   return adminNavigation.find((item) => item.href === href);

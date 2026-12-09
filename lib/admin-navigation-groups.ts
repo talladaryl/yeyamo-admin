@@ -1,14 +1,14 @@
 import type { AdminModule } from "@/lib/admin-config";
 
 export const adminNavigationGroupDefinitions = [
-  { title: "Contenu & Catalogue", hrefs: ["/admin/places", "/admin/events", "/admin/catalog", "/admin/regions", "/admin/cities", "/admin/place-categories", "/admin/collections", "/admin/culture"] },
-  { title: "Utilisateurs & Accès", hrefs: ["/admin/users", "/admin/administrators", "/admin/partners"] },
-  { title: "Réservations & Avis", hrefs: ["/admin/reservations", "/admin/reviews"] },
-  { title: "Modération & Sécurité", hrefs: ["/admin/moderation", "/admin/reports", "/admin/trust"] },
-  { title: "Engagement & Marketing", hrefs: ["/admin/gamification", "/admin/campaigns", "/admin/promotions", "/admin/newsletter"] },
+  { title: "Contenu & catalogue", hrefs: ["/admin/places", "/admin/events", "/admin/catalog", "/admin/regions", "/admin/cities", "/admin/place-categories", "/admin/collections", "/admin/culture"] },
+  { title: "Utilisateurs & accès", hrefs: ["/admin/users", "/admin/administrators", "/admin/partners"] },
+  { title: "Réservations & avis", hrefs: ["/admin/reservations", "/admin/reviews"] },
+  { title: "Modération & sécurité", hrefs: ["/admin/moderation", "/admin/reports", "/admin/trust"] },
+  { title: "Engagement & marketing", hrefs: ["/admin/gamification", "/admin/campaigns", "/admin/promotions", "/admin/newsletter"] },
   { title: "Communication", hrefs: ["/admin/messages"] },
   { title: "Finance", hrefs: ["/admin/payments", "/admin/commissions", "/admin/ledger"] },
-  { title: "Pilotage & Configuration", hrefs: ["/admin/search-discovery", "/admin/analytics", "/admin/settings"] },
+  { title: "Pilotage & configuration", hrefs: ["/admin/search-discovery", "/admin/analytics", "/admin/settings"] },
 ] as const;
 
 export type AdminNavigationGroup = { title: string; modules: AdminModule[] };

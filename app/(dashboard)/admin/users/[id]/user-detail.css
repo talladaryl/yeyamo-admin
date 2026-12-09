@@ -1,0 +1,5 @@
+/* Fiche utilisateur plateforme. */
+.admin-user-identity { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.admin-user-identity > div { display: grid; justify-items: start; gap: 6px; }
+.admin-user-identity strong { font-size: 1.1rem; }
+.admin-avatar.admin-avatar--large { width: 64px; height: 64px; background: #f2f4f7; color: #344054; font-size: 1.4rem; font-weight: 600; }

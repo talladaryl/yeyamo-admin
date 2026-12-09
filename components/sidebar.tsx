@@ -15,6 +15,7 @@ import { can } from "@/features/auth/permissions";
 import { useAdminSession } from "@/features/auth/session-context";
 import { adminNavigation, isModuleActive, type AdminModule } from "@/lib/admin-config";
 import { groupVisibleAdminModules } from "@/lib/admin-navigation-groups";
+import { roleLabel } from "@/lib/role-labels";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, LucideIcon> = {
@@ -26,11 +27,6 @@ const icons: Record<string, LucideIcon> = {
   "/admin/promotions": Tag, "/admin/newsletter": Mail, "/admin/messages": MessagesSquare, "/admin/payments": CreditCard,
   "/admin/commissions": Percent, "/admin/ledger": BookOpenText, "/admin/search-discovery": Search,
   "/admin/analytics": ChartColumn, "/admin/settings": Settings,
-};
-
-const roleLabels: Record<string, string> = {
-  SUPER_ADMIN: "Super administrateur", ADMIN: "Administrateur", MODERATOR: "Modérateur",
-  EDITOR: "Éditeur", SUPPORT: "Support", COMMERCIAL: "Commercial",
 };
 
 type SidebarProps = { open: boolean; collapsed: boolean; onClose: () => void; onLogout: () => void };
@@ -81,7 +77,7 @@ export function Sidebar({ open, collapsed, onClose, onLogout }: SidebarProps) {
         <Link href="/admin/settings/security" className="admin-sidebar__identity" onClick={onClose} title={`${displayName} — sécurité du compte`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- URL d'avatar d'origine variable */}
           <span className="admin-sidebar__avatar">{session?.avatar ? <img src={session.avatar} alt="" /> : initials}</span>
-          <span className="admin-sidebar__text"><strong>{displayName}</strong><small>{role ? roleLabels[role] ?? role : "—"}</small></span>
+          <span className="admin-sidebar__text"><strong>{displayName}</strong><small>{role ? roleLabel(role) : "—"}</small></span>
         </Link>
         <button type="button" className="admin-sidebar__logout" onClick={onLogout} aria-label="Se déconnecter" title={collapsed ? "Se déconnecter" : undefined}><LogOut size={18} aria-hidden="true" /><span>Se déconnecter</span></button>
       </div>

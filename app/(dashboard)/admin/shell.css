@@ -75,6 +75,24 @@
 .admin-topbar__period option { background: #fff; color: #101828; }
 .admin-topbar .admin-notification-bell > button { width: 46px; height: 46px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; }
 
+/* C6c 0.1. Titre et sous-titre par page, compte administrateur, déconnexion et
+   indicateur de période : ces éléments de C7 vivaient dans admin.css, dont la
+   fusion a retenu la version sans la barre du haut. Ils sont désormais ici,
+   avec le reste de la barre, pour qu'un seul fichier en porte le style. */
+.admin-topbar__headline { display: grid; gap: 2px; min-width: 0; }
+.admin-topbar__title { display: flex; align-items: center; gap: 8px; margin: 0; min-width: 0; font-size: 1.35rem; font-weight: 600; }
+.admin-topbar__title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-topbar__title-icon { flex: none; color: var(--admin-primary); }
+.admin-topbar__subtitle { margin: 0; overflow: hidden; color: #667085; font-size: .85rem; text-overflow: ellipsis; white-space: nowrap; }
+.admin-topbar__range, .admin-topbar__user, .admin-topbar__icon-button { display: flex; flex: none; align-items: center; gap: 12px; height: 46px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; color: #475467; }
+.admin-topbar__range { padding: 0 16px; white-space: nowrap; font-size: .9rem; }
+.admin-topbar__range > svg { flex: none; }
+.admin-topbar__user { gap: 8px; padding: 0 12px; color: #101828; text-decoration: none; }
+.admin-topbar__user:hover, .admin-topbar__icon-button:hover { background: #f2f4f7; }
+.admin-topbar__user-avatar { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 999px; background: #f2f4f7; color: #475467; }
+.admin-topbar__user-name { max-width: 160px; overflow: hidden; font-size: .9rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.admin-topbar__icon-button { justify-content: center; width: 46px; padding: 0; cursor: pointer; }
+
 @media (min-width: 1025px) {
   .admin-app[data-sidebar-collapsed="true"] :is(.admin-sidebar__text, .admin-sidebar__label, .admin-sidebar__badge, .admin-sidebar__group-title, .admin-sidebar__logout span) { display: none; }
   .admin-app[data-sidebar-collapsed="true"] .admin-sidebar__brand { justify-content: center; padding: 0; }
@@ -95,6 +113,7 @@
   .admin-sidebar__scrim { position: fixed; inset: 0; z-index: 35; border: 0; background: rgb(16 24 40 / .4); }
   .admin-sidebar__scrim.is-visible { display: block; }
   .admin-topbar__toggle--menu { display: grid; }
+  .admin-topbar__user-name { display: none; }
   .admin-topbar__toggle--collapse { display: none; }
 }
 
@@ -102,6 +121,8 @@
   .admin-shell .admin-main { padding: 20px 14px 28px; }
   .admin-topbar { gap: 8px; min-height: 64px; padding: 10px 14px; }
   .admin-topbar__search, .admin-topbar__trail li:not(:last-child), .admin-topbar__trail li:last-child > svg { display: none; }
+  .admin-topbar__subtitle, .admin-topbar__range { display: none; }
+  .admin-topbar__title { font-size: 1.1rem; }
   .admin-topbar__actions { gap: 8px; }
 }
 

@@ -11,7 +11,9 @@ import { AdminDataTable, type AdminColumn } from "@/components/admin/ui/admin-da
 import { AdminFilters, AdminPageHeader, AdminSearchInput, AdminSort, AdminStatusBadge } from "@/components/admin/ui/admin-foundation";
 import { PartnerReviewDialog } from "@/features/partners/components/partner-review-dialog";
 import { allViewed, useViewedDocuments } from "@/features/partners/lib/viewed-documents";
+import { identityPlan } from "@/features/partners/components/kyc-documents";
 import { deadlineLabel, isOverdue, oldestFirst } from "@/features/partners/lib/review-deadline";
+import { ownerLabel } from "@/features/partners/lib/owner-label";
 import { Can } from "@/features/auth/permissions";
 
 /** Les dossiers qui attendent une décision, traités du plus ancien au plus récent. */
@@ -59,15 +61,26 @@ export function PartnersPage() {
     queryFn: () => partnersApi.kyc(selected!.partnerId),
     enabled: Boolean(selected?.partnerId)
   });
-  const expectedIds = (selectedDocuments.data ?? [])
-    .filter((document) => document.type === "OWNER_IDENTITY")
-    .map((document) => document.id);
-  const canApprove = allViewed(expectedIds);
+  /*
+   * C6c 0.2. La garde d'approbation suit desormais exactement la regle de la page de
+   * detail : le type de piece declare par le dossier, les faces que ce type exige, et
+   * chacune de ces faces ouverte dans la visionneuse. L'ancienne version comptait
+   * toutes les pieces OWNER_IDENTITY, y compris les faces remplacees, ce qui ne
+   * correspondait a aucune regle du serveur.
+   */
+  const documents = selectedDocuments.data ?? [];
+  const plan = identityPlan(documents);
+  const expectedIds = plan.faces.filter((face) => face.document).map((face) => face.document!.id);
+  const everyFacePresent = plan.faces.length > 0 && plan.faces.every((face) => face.document);
+  const canApprove = everyFacePresent && allViewed(expectedIds);
+  /* Le statut du partenaire avant la decision : sans lui, la relecture comparait a
+     `undefined` et declarait « applique » des la premiere lecture, meme inchangee. */
+  const selectedPartner = rows.find((partner) => partner.id === selected?.partnerId);
 
   const columns: AdminColumn<PartnerRow>[] = [
     { id: "logo", header: "Logo", cell: (partner) => <span className="admin-avatar">{partner.name[0]}</span> },
     { id: "partner", header: "Partenaire", cell: (partner) => partner.name },
-    { id: "responsible", header: "Responsable", cell: (partner) => partner.ownerUserId },
+    { id: "responsible", header: "Responsable", cell: (partner) => ownerLabel(partner) },
     { id: "category", header: "Catégorie", cell: (partner) => partner.businessType },
     { id: "kyc", header: "KYC", cell: (partner) => <AdminStatusBadge status={partner.validation?.status ?? partner.status} /> },
     {
@@ -119,7 +132,13 @@ export function PartnersPage() {
           )}
         />
       </section>
-      <PartnerReviewDialog validation={selected} canApprove={canApprove} onClose={() => setSelected(undefined)} />
+      <PartnerReviewDialog
+        validation={selected}
+        canApprove={canApprove}
+        statusBefore={selectedPartner?.status}
+        documents={documents}
+        onClose={() => setSelected(undefined)}
+      />
     </div>
   );
 }

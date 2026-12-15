@@ -11,6 +11,7 @@ import { PartnerStatusDialog } from "@/features/partners/components/partner-stat
 import { Ban, RotateCcw } from "lucide-react";
 import { allViewed, useViewedDocuments } from "@/features/partners/lib/viewed-documents";
 import { deadlineLabel, isOverdue } from "@/features/partners/lib/review-deadline";
+import { ownerLabel } from "@/features/partners/lib/owner-label";
 import type { LedgerEntry, PartnerStatusAction, PartnerValidation } from "@/features/partners/types/partner";
 import { Can } from "@/features/auth/permissions";
 
@@ -56,7 +57,7 @@ export function PartnerDetail({ id }: { id: string }) {
         <dt>Échéance d’examen</dt><dd>{deadlineLabel(value.submittedAt)}{overdue ? <> <span className="admin-kyc-overdue">En retard</span></> : null}</dd>
         <dt>Site web</dt><dd>{value.websiteUrl ?? "Non exposé"}</dd>
         <dt>Description</dt><dd>{value.description ?? "Non exposée"}</dd>
-        <dt>Responsable</dt><dd>{value.ownerUserId}</dd>
+        <dt>Responsable</dt><dd>{ownerLabel(value)}</dd>
       </dl>
     );
   }

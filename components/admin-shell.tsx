@@ -38,7 +38,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="admin-app" data-sidebar-open={sidebarOpen ? "true" : "false"} data-sidebar-collapsed={sidebarCollapsed ? "true" : "false"}>
       <Sidebar open={sidebarOpen} collapsed={sidebarCollapsed} onClose={() => setSidebarOpen(false)} onLogout={() => void logout()} />
       <div className="admin-shell">
-        <Topbar collapsed={sidebarCollapsed} menuOpen={sidebarOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} />
+        <Topbar collapsed={sidebarCollapsed} menuOpen={sidebarOpen} onMenuClick={() => setSidebarOpen((value) => !value)} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} onLogout={() => void logout()} />
         <main className="admin-main">{children}</main>
       </div>
     </div>

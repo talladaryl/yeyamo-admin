@@ -3,9 +3,11 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { partnersApi } from "@/features/partners/api/partners-api";
 import type {
+  PartnerDocument,
   PartnerValidation,
   PartnerValidationStatus,
 } from "@/features/partners/types/partner";
+import { KycDocuments } from "@/features/partners/components/kyc-documents";
 import { partnerReviewSchema } from "@/features/partners/schemas/partner-review-schema";
 import { awaitPartnerStatusChange, STATUS_WAIT_MESSAGES } from "@/features/partners/lib/await-status-change";
 import {
@@ -19,6 +21,7 @@ export function PartnerReviewDialog({
   validation,
   canApprove = false,
   statusBefore,
+  documents,
   onClose,
 }: {
   validation?: PartnerValidation;
@@ -32,6 +35,17 @@ export function PartnerReviewDialog({
    * decision a traverse Kafka et a ete appliquee.</p>
    */
   statusBefore?: string | null;
+  /**
+   * Les pieces d'identite a examiner, pour un ecran qui n'a pas sa propre
+   * visionneuse (C6c 0.2).
+   *
+   * <p>Pourquoi. `canApprove` n'est vrai que lorsque chaque face a ete OUVERTE dans la
+   * visionneuse pendant la session. Ouverte depuis la liste des partenaires, cette
+   * modale n'offrait aucun moyen de les ouvrir : « Approuver » y restait donc
+   * desactive pour toujours et aucune approbation ne partait jamais. La page de detail,
+   * qui affiche deja la visionneuse dans son onglet KYC, ne passe rien ici.</p>
+   */
+  documents?: readonly PartnerDocument[];
   onClose: () => void;
 }) {
   const [status, setStatus] = useState<PartnerValidationStatus>(canApprove ? "APPROVED" : "NEEDS_INFO");
@@ -106,6 +120,12 @@ export function PartnerReviewDialog({
     >
       {error ? <AdminErrorState error={error} /> : null}
       {waiting ? <p className="admin-api-notice" role="status">{waiting}</p> : null}
+      {documents && documents.length > 0 && validation ? (
+        <section className="admin-review-identity">
+          <h4>Pièce d’identité du responsable</h4>
+          <KycDocuments partnerId={validation.partnerId} documents={documents} />
+        </section>
+      ) : null}
       <div className="admin-form">
         <AdminRadioGroup
           legend="Décision"

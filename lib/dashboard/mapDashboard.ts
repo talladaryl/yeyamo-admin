@@ -17,8 +17,39 @@ import type { DateRange, Kpi, PopularPlace } from "@/features/analytics/types/an
 /** Le fuseau de reference du produit : YeYamo est camerounais, le serveur est en UTC. */
 export const DISPLAY_TIME_ZONE = "Africa/Douala";
 
-/** Les libelles des indicateurs connus. Un nom absent d'ici s'affiche tel quel. */
+/**
+ * Les libelles des indicateurs connus. Un nom absent d'ici s'affiche tel quel.
+ *
+ * <p>C6c 0.5. Les noms reellement ecrits par analytics-service sont
+ * <code>&lt;domaine&gt;_events</code> : {@code DailyKpiProjection.resolveKpiName} prend le
+ * prefixe du type d'evenement et y ajoute <code>_events</code>. Ce sont donc des
+ * compteurs journaliers par domaine, et ce sont eux qu'il faut traduire. Les noms en
+ * tete de table, plus explicites, sont conserves : ils ne coutent rien et serviront si
+ * analytics-service publie un jour de vrais indicateurs nommes.</p>
+ *
+ * <p>Les domaines d'administration (<code>audit_events</code>, <code>admin_events</code>)
+ * restent volontairement absents : ce sont des traces internes, pas des indicateurs de
+ * la plateforme, et un nom absent d'ici n'est jamais affiche par
+ * {@code features/dashboard/lib/dashboard-view.ts}.</p>
+ */
 export const KPI_LABELS: Record<string, string> = {
+  // Compteurs journaliers par domaine, tels que produits par analytics-service.
+  user_events: "Activité des comptes",
+  partner_events: "Activité des partenaires",
+  place_events: "Activité des lieux",
+  event_events: "Activité des sorties",
+  catalog_events: "Activité du catalogue",
+  content_events: "Activité des contenus",
+  post_events: "Activité des publications",
+  story_events: "Activité des stories",
+  comment_events: "Activité des commentaires",
+  interaction_events: "Interactions",
+  review_events: "Avis déposés",
+  checkin_events: "Visites enregistrées",
+  save_events: "Enregistrements",
+  booking_events: "Activité des réservations",
+  payment_events: "Activité des paiements",
+  ticket_events: "Activité de la billetterie",
   active_users: "Utilisateurs actifs",
   daily_active_users: "Utilisateurs actifs du jour",
   monthly_active_users: "Utilisateurs actifs du mois",

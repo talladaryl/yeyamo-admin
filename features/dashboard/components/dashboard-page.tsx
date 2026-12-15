@@ -19,6 +19,7 @@ import { platformUsersApi } from "@/features/users/api/platform-users-api";
 import { adminApi } from "@/lib/api/admin-api";
 import { toListResponse, type ListResponse } from "@/lib/api/list-response";
 import { getModuleByHref } from "@/lib/admin-config";
+import { KPI_LABELS } from "@/lib/dashboard/mapDashboard";
 
 const PENDING_KYC = new Set(["PENDING", "UNDER_REVIEW"]);
 const POPULAR_SHOWN = 10;
@@ -35,7 +36,14 @@ const dashboardQueries = {
   places: async (): Promise<ListResponse<unknown>> => toListResponse(await placesApi.list({}), "catalogue des lieux"),
   pendingPartners: async (): Promise<Count> => countMatching(toListResponse(await partnersApi.validations(), "dossiers partenaires"), (item) => PENDING_KYC.has(String(item.status))),
   openReports: async (): Promise<Count> => countMatching(await moderationApi.reports("OPEN"), (item) => item.status === "OPEN", REPORTS_LIMIT),
-  analytics: async (): Promise<DashboardView> => parseDashboard(await adminApi.analytics.dashboard()),
+  /*
+   * C6c 0.5. `parseDashboard` n'affiche qu'un indicateur dont le nom figure dans la
+   * table de libelles, et celle de ce fichier etait vide : aucun indicateur ne
+   * s'affichait, tous partaient dans `ignored`. La table de lib/dashboard/mapDashboard.ts
+   * porte les libelles francais des noms reellement produits par analytics-service.
+   * La mise en page ne change pas.
+   */
+  analytics: async (): Promise<DashboardView> => parseDashboard(await adminApi.analytics.dashboard(), KPI_LABELS),
 };
 
 /** Accès au module, d'après les rôles déclarés dans la navigation. */

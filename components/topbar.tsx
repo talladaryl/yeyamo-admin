@@ -1,80 +1,64 @@
 "use client";
+
 import Link from "next/link";
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, Search, UserCircle2 } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { getModuleByHref } from "@/lib/admin-config";
-import { useAdminSession } from "@/features/auth/session-context";
+import type { Route } from "next";
+import { Suspense, type FormEvent } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { CalendarDays, ChevronDown, ChevronRight, House, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+
+import { useCan } from "@/features/auth/permissions";
 import { AdminNotificationBell } from "@/features/notifications/components/admin-notifications";
+import { adminNavigation, getModuleByHref, isModuleActive } from "@/lib/admin-config";
+import { adminNavigationGroupDefinitions } from "@/lib/admin-navigation-groups";
+import { useAdminUrlState } from "@/lib/url-state";
 
-function getTopbarCopy(pathname: string) {
-  if (pathname === "/admin") {
-    return {
-      title: "Tableau de bord",
-      subtitle: "Bienvenue sur l'administration YeYamo"
-    };
-  }
+type Crumb = { label: string; href?: string };
+const otherPages: Record<string, string> = { "/admin/notifications": "Notifications", "/admin/districts": "Quartiers", "/admin/imports": "Imports", "/admin/refunds": "Remboursements" };
 
-  const adminModule = getModuleByHref(pathname);
-
-  if (adminModule) {
-    return {
-      title: adminModule.label,
-      subtitle: adminModule.summary
-    };
-  }
-
-  return {
-    title: "Administration YeYamo",
-    subtitle: "Pilotage des espaces, contenus et performances"
-  };
+function trail(pathname: string): Crumb[] {
+  const current = adminNavigation.find((module) => isModuleActive(module, pathname));
+  if (!current) return [{ label: otherPages[pathname] ?? "Administration" }];
+  const group = adminNavigationGroupDefinitions.find((definition) => (definition.hrefs as readonly string[]).includes(current.href));
+  const groupCrumb: Crumb[] = group ? [{ label: group.title }] : [];
+  if (pathname === current.href) return [...groupCrumb, { label: current.label }];
+  const last = pathname.endsWith("/new") ? "Création" : pathname.endsWith("/edit") ? "Modification" : "Détail";
+  return [...groupCrumb, { label: current.label, href: current.href }, { label: last }];
 }
 
-export function Topbar({ onMenuClick, onLogout }: { onMenuClick: () => void; onLogout: () => void }) {
+type TopbarProps = { collapsed: boolean; menuOpen: boolean; onMenuClick: () => void; onToggleCollapsed: () => void };
+
+export function Topbar({ collapsed, menuOpen, onMenuClick, onToggleCollapsed }: TopbarProps) {
   const pathname = usePathname();
-  const { session } = useAdminSession();
-  const copy = getTopbarCopy(pathname);
-  const displayName = [session?.firstName, session?.lastName].filter(Boolean).join(" ") || session?.email || "Administrateur";
+  const router = useRouter();
+  const canSearchPlaces = useCan({ roles: getModuleByHref("/admin/places")?.roles });
+  const items = trail(pathname);
 
-  return (
-    <header className="admin-topbar">
-      <div className="admin-topbar__headline">
-        <button type="button" className="admin-topbar__menu" onClick={onMenuClick} aria-label="Ouvrir le menu">
-          <Menu size={20} />
-        </button>
-        <div>
-          <h1 className="admin-topbar__title">
-            {pathname === "/admin" ? <LayoutDashboard size={22} className="admin-topbar__title-icon" aria-hidden="true" /> : null}
-            <span>{copy.title}</span>
-          </h1>
-          <p className="admin-topbar__subtitle">{copy.subtitle}</p>
-        </div>
-      </div>
+  function searchPlaces(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = String(new FormData(event.currentTarget).get("search") ?? "").trim();
+    router.push((value ? `/admin/places?search=${encodeURIComponent(value)}` : "/admin/places") as Route);
+    event.currentTarget.reset();
+  }
 
-      <div className="admin-topbar__actions">
-        <label className="admin-topbar__search">
-          <Search size={18} aria-hidden="true" />
-          <input type="search" placeholder="Rechercher un lieu, un utilisateur..." aria-label="Rechercher un lieu, un utilisateur..." />
-        </label>
+  return <header className="admin-topbar">
+    <button type="button" className="admin-topbar__toggle admin-topbar__toggle--menu" onClick={onMenuClick} aria-label="Ouvrir le menu" aria-expanded={menuOpen} aria-controls="admin-sidebar"><Menu size={20} aria-hidden="true" /></button>
+    <button type="button" className="admin-topbar__toggle admin-topbar__toggle--collapse" onClick={onToggleCollapsed} aria-label={collapsed ? "Déplier la barre latérale" : "Réduire la barre latérale"} aria-expanded={!collapsed} aria-controls="admin-sidebar">{collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}</button>
+    <h1 className="admin-visually-hidden">{items[items.length - 1].label}</h1>
+    <nav className="admin-topbar__trail" aria-label="Fil d’Ariane"><ol>
+      <li><Link href="/admin" aria-label="Tableau de bord"><House size={20} aria-hidden="true" /></Link></li>
+      {items.map((item, index) => <li key={`${index}-${item.label}`}><ChevronRight size={16} aria-hidden="true" />{item.href ? <Link href={item.href as Route}>{item.label}</Link> : <span aria-current={index === items.length - 1 ? "page" : undefined}>{item.label}</span>}</li>)}
+    </ol></nav>
+    <div className="admin-topbar__actions">
+      {canSearchPlaces ? <form className="admin-topbar__search" role="search" onSubmit={searchPlaces}><Search size={20} aria-hidden="true" /><input type="search" name="search" placeholder="Rechercher un lieu..." aria-label="Rechercher un lieu" /></form> : null}
+      {pathname === "/admin/places" ? <Suspense fallback={null}><PeriodSelect /></Suspense> : null}
+      <AdminNotificationBell />
+    </div>
+  </header>;
+}
 
-        <AdminNotificationBell />
-
-        <button type="button" className="admin-topbar__period" aria-label="Sélectionner la période">
-          <CalendarDays size={18} aria-hidden="true" />
-          <span>01/06/2024 - 07/06/2024</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
-
-        <Link href="/admin/settings/security" className="admin-topbar__user" aria-label="Compte administrateur">
-          <span className="admin-topbar__user-avatar">
-            <UserCircle2 size={18} />
-          </span>
-          <span className="admin-topbar__user-name">{displayName}</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </Link>
-        <button type="button" className="admin-topbar__icon-button" aria-label="Se déconnecter" onClick={onLogout}>
-          <LogOut size={18} />
-        </button>
-      </div>
-    </header>
-  );
+function PeriodSelect() {
+  const { state, update } = useAdminUrlState();
+  return <span className="admin-topbar__period"><CalendarDays size={20} aria-hidden="true" /><select aria-label="Période de mise à jour" value={state.period ?? ""} onChange={(event) => update({ period: event.target.value, page: undefined })}>
+    <option value="">Toute la période</option><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option>
+  </select><ChevronDown size={18} aria-hidden="true" /></span>;
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { getModuleByHref } from "@/lib/admin-config";
 import { useAdminSession } from "@/features/auth/session-context";
 import { AdminNotificationBell } from "@/features/notifications/components/admin-notifications";
+import { defaultDashboardRange, formatRangeLabel } from "@/lib/dashboard/mapDashboard";
 
 function getTopbarCopy(pathname: string) {
   if (pathname === "/admin") {
@@ -58,11 +59,15 @@ export function Topbar({ onMenuClick, onLogout }: { onMenuClick: () => void; onL
 
         <AdminNotificationBell />
 
-        <button type="button" className="admin-topbar__period" aria-label="Sélectionner la période">
+        {/* C7 2.4. La période était écrite en dur (« 01/06/2024 - 07/06/2024 »), et
+            ce bouton n'ouvrait rien : il annonçait une action qui n'existe pas.
+            Il devient un simple indicateur de la période par défaut du tableau de
+            bord, calculée au chargement dans le fuseau de Douala. Le sélecteur de
+            période du tableau de bord, lui, ne change pas. */}
+        <span className="admin-topbar__period" aria-label="Période par défaut du tableau de bord">
           <CalendarDays size={18} aria-hidden="true" />
-          <span>01/06/2024 - 07/06/2024</span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </button>
+          <span>{formatRangeLabel(defaultDashboardRange())}</span>
+        </span>
 
         <Link href="/admin/settings/security" className="admin-topbar__user" aria-label="Compte administrateur">
           <span className="admin-topbar__user-avatar">

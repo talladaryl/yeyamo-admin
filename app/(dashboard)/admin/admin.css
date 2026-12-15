@@ -1695,3 +1695,10 @@
 .admin-kyc-viewer-canvas img{max-width:100%;max-height:100%;transition:transform .12s ease-out}
 .admin-kyc-viewer-canvas p{color:var(--yy-on-accent)}
 .admin-kyc-overdue{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--yy-radius-sm);background:var(--yy-danger);color:#fff;font-size:12px;font-weight:700}
+
+/* C7 2.2. La liste des lieux les plus consultés du tableau de bord. Couleurs
+   plates, aucun dégradé, et le rayon partagé du produit (>= 12 px). */
+.admin-dashboard__places{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.admin-dashboard__places li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:12px 16px;border:1px solid var(--yy-border-subtle);border-radius:var(--yy-radius-md);background:var(--yy-surface)}
+.admin-dashboard__places a{color:inherit;font-weight:600;overflow-wrap:anywhere}
+.admin-dashboard__places span{color:var(--yy-text-secondary);font-variant-numeric:tabular-nums}

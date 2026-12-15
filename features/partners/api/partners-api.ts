@@ -6,8 +6,11 @@ type PartnerDetailDto = { partner: PartnerSummaryDto; kycDocuments: PartnerDocum
 const mapPartner = (partner: PartnerSummaryDto): Partner => ({ ...partner, name: partner.tradeName || partner.legalName, websiteUrl: null, description: null });
 
 export const partnersApi = {
+  // C7 2.6. `search` n'est plus envoyé quand il est vide : un paramètre présent
+  // mais vide est un filtre qui n'en est pas un. Le serveur traite désormais les
+  // deux cas de la même façon (aucune condition), mais l'URL dit ce qu'elle fait.
   list: (search: string, page: number, size: number, sort?: string, status?: string) =>
-    apiFetch<Omit<PartnerPage, "content"> & { content: PartnerSummaryDto[] }>(`/api/v1/admin/partners?search=${encodeURIComponent(search)}&page=${page}&size=${size}${status ? `&status=${encodeURIComponent(status)}` : ""}${sort ? `&sort=${encodeURIComponent(sort)}` : ""}`)
+    apiFetch<Omit<PartnerPage, "content"> & { content: PartnerSummaryDto[] }>(`/api/v1/admin/partners?page=${page}&size=${size}${search.trim() ? `&search=${encodeURIComponent(search.trim())}` : ""}${status ? `&status=${encodeURIComponent(status)}` : ""}${sort ? `&sort=${encodeURIComponent(sort)}` : ""}`)
       .then((response) => ({ ...response, content: response.content.map(mapPartner) })),
   detail: (id: string) => apiFetch<PartnerDetailDto>(`/api/v1/admin/partners/${id}`)
     .then((response): PartnerDetail => ({ ...mapPartner(response.partner), kycDocuments: response.kycDocuments, validationHistory: response.validationHistory })),

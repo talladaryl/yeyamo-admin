@@ -1,1 +1,8 @@
-import{Suspense}from"react";import{CatalogAssetsPage}from"@/features/catalog/components/catalog-assets-page";import{AdminSkeleton}from"@/components/admin/ui/admin-foundation";export default function Page(){return <Suspense fallback={<AdminSkeleton/>}><CatalogAssetsPage type="PLACE" title="Lieux" base="/admin/places"/></Suspense>}
+import { Suspense } from "react";
+import { AdminSkeleton } from "@/components/admin/ui/admin-foundation";
+import { PlacesPage } from "@/features/places/components/places-page";
+import "./places.css";
+
+export default function Page() {
+  return <Suspense fallback={<AdminSkeleton />}><PlacesPage /></Suspense>;
+}

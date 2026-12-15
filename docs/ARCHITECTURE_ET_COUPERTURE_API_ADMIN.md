@@ -93,7 +93,6 @@ yeyamo-admin/
 │       └── backend/[...path]/route.ts
 ├── components/
 │   ├── admin-login-form.tsx
-│   ├── admin-live-dashboard.tsx
 │   ├── admin-resource-page.tsx
 │   ├── admin-shell.tsx
 │   ├── module-page.tsx
@@ -130,7 +129,7 @@ yeyamo-admin/
 | `lib/admin-config.ts` | Navigation, rôles d'affichage et métadonnées des modules |
 | `lib/admin-resources.ts` | Association entre une route admin, un loader et des actions |
 | `components/admin-resource-page.tsx` | Tableau générique, états loading/error/empty et actions |
-| `components/admin-live-dashboard.tsx` | Chargement du dashboard analytics réel |
+| `features/dashboard/components/dashboard-page.tsx` | Tableau de bord : compteurs, lieux populaires, éléments à traiter |
 
 ---
 

@@ -17,6 +17,18 @@ import { Can } from "@/features/auth/permissions";
 /** Les dossiers qui attendent une décision, traités du plus ancien au plus récent. */
 const PENDING_STATUSES = ["SUBMITTED", "UNDER_REVIEW"];
 
+/** Filtre KYC : la valeur envoyée à l'API reste le code, seul le libellé est traduit. */
+const KYC_FILTERS: [string, string][] = [
+  ["PENDING", "En attente"],
+  ["UNDER_REVIEW", "En cours d'examen"],
+  ["APPROVED", "Approuvé"],
+  ["REJECTED", "Refusé"],
+  ["NEEDS_INFO", "Informations demandées"],
+  ["REQUIRES_CHANGES", "Modifications demandées"],
+  ["SUSPENDED", "Suspendu"],
+  ["REINSTATED", "Réactivé"]
+];
+
 export function PartnersPage() {
   const { state, update, reset } = useAdminUrlState();
   const [search, setSearch] = useState(state.search);
@@ -79,14 +91,7 @@ export function PartnersPage() {
         <AdminSearchInput value={search} onChange={setSearch} />
         <select value={state.status ?? ""} onChange={(event) => update({ status: event.target.value, page: 0 })}>
           <option value="">Tous les KYC</option>
-          <option>PENDING</option>
-          <option>UNDER_REVIEW</option>
-          <option>APPROVED</option>
-          <option>REJECTED</option>
-          <option>NEEDS_INFO</option>
-          <option>REQUIRES_CHANGES</option>
-          <option>SUSPENDED</option>
-          <option>REINSTATED</option>
+          {KYC_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
         <AdminSort value={state.sort} options={[{ value: "createdAt,desc", label: "Plus récents" }, { value: "tradeName,asc", label: "Nom" }]} onChange={(sort) => update({ sort, page: 0 })} />
       </AdminFilters>

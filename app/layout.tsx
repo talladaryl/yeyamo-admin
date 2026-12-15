@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import "./globals.css";
 import { AppProviders } from "@/app/providers";
+import { SiteAnalytics } from "@/components/analytics/SiteAnalytics";
 import { appBaseUrl } from "@/lib/app-url";
 
 const headingFont = localFont({
@@ -58,6 +59,7 @@ export default async function RootLayout({
     <html lang={locale} data-scroll-behavior="smooth">
       <body className={`${headingFont.variable} ${bodyFont.variable}`}>
         <AppProviders>{children}</AppProviders>
+        <SiteAnalytics />
       </body>
     </html>
   );

@@ -1,36 +1,33 @@
 "use client";
+
 import Link from "next/link";
-import { CalendarDays, ChevronDown, LayoutDashboard, LogOut, Menu, Search, UserCircle2 } from "lucide-react";
-import { usePathname } from "next/navigation";
-import { getModuleByHref } from "@/lib/admin-config";
-import { useAdminSession } from "@/features/auth/session-context";
+import type { Route } from "next";
+import { Suspense, type FormEvent } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { CalendarDays, ChevronDown, ChevronRight, House, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
+
+import { useCan } from "@/features/auth/permissions";
 import { AdminNotificationBell } from "@/features/notifications/components/admin-notifications";
-import { defaultDashboardRange, formatRangeLabel } from "@/lib/dashboard/mapDashboard";
+import { adminNavigation, getModuleByHref, isModuleActive } from "@/lib/admin-config";
+import { adminNavigationGroupDefinitions } from "@/lib/admin-navigation-groups";
+import { useAdminUrlState } from "@/lib/url-state";
 
-function getTopbarCopy(pathname: string) {
-  if (pathname === "/admin") {
-    return {
-      title: "Tableau de bord",
-      subtitle: "Bienvenue sur l'administration YeYamo"
-    };
-  }
+type Crumb = { label: string; href?: string };
+const otherPages: Record<string, string> = { "/admin/notifications": "Notifications", "/admin/districts": "Quartiers", "/admin/imports": "Imports", "/admin/refunds": "Remboursements" };
 
-  const adminModule = getModuleByHref(pathname);
-
-  if (adminModule) {
-    return {
-      title: adminModule.label,
-      subtitle: adminModule.summary
-    };
-  }
-
-  return {
-    title: "Administration YeYamo",
-    subtitle: "Pilotage des espaces, contenus et performances"
-  };
+function trail(pathname: string): Crumb[] {
+  const current = adminNavigation.find((module) => isModuleActive(module, pathname));
+  if (!current) return [{ label: otherPages[pathname] ?? "Administration" }];
+  const group = adminNavigationGroupDefinitions.find((definition) => (definition.hrefs as readonly string[]).includes(current.href));
+  const groupCrumb: Crumb[] = group ? [{ label: group.title }] : [];
+  if (pathname === current.href) return [...groupCrumb, { label: current.label }];
+  const last = pathname.endsWith("/new") ? "Création" : pathname.endsWith("/edit") ? "Modification" : "Détail";
+  return [...groupCrumb, { label: current.label, href: current.href }, { label: last }];
 }
 
-export function Topbar({ onMenuClick, onLogout }: { onMenuClick: () => void; onLogout: () => void }) {
+type TopbarProps = { collapsed: boolean; menuOpen: boolean; onMenuClick: () => void; onToggleCollapsed: () => void };
+
+export function Topbar({ collapsed, menuOpen, onMenuClick, onToggleCollapsed }: TopbarProps) {
   const pathname = usePathname();
   const { session } = useAdminSession();
   const copy = getTopbarCopy(pathname);

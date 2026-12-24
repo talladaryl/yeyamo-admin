@@ -1,7 +1,7 @@
 import type { AdminModule } from "@/lib/admin-config";
 
 export const adminNavigationGroupDefinitions = [
-  { title: "Contenu & catalogue", hrefs: ["/admin/places", "/admin/events", "/admin/catalog", "/admin/regions", "/admin/cities", "/admin/place-categories", "/admin/collections", "/admin/culture"] },
+  { title: "Contenu & catalogue", hrefs: ["/admin/places", "/admin/place-suggestions", "/admin/events", "/admin/catalog", "/admin/regions", "/admin/cities", "/admin/place-categories", "/admin/collections", "/admin/culture"] },
   { title: "Utilisateurs & accès", hrefs: ["/admin/users", "/admin/administrators", "/admin/partners"] },
   { title: "Réservations & avis", hrefs: ["/admin/reservations", "/admin/reviews"] },
   { title: "Modération & sécurité", hrefs: ["/admin/moderation", "/admin/reports", "/admin/trust"] },

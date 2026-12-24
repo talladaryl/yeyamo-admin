@@ -20,7 +20,7 @@ import { roleLabel } from "@/lib/role-labels";
 import { cn } from "@/lib/utils";
 
 const icons: Record<string, LucideIcon> = {
-  "/admin": House, "/admin/places": MapPin, "/admin/events": CalendarDays, "/admin/catalog": Folder,
+  "/admin": House, "/admin/places": MapPin, "/admin/place-suggestions": MapPin, "/admin/events": CalendarDays, "/admin/catalog": Folder,
   "/admin/regions": Map, "/admin/cities": Building2, "/admin/place-categories": Layers, "/admin/collections": Bookmark,
   "/admin/culture": Drama, "/admin/users": Users, "/admin/administrators": UserCog, "/admin/partners": Handshake,
   "/admin/reservations": Ticket, "/admin/reviews": MessageSquareText, "/admin/moderation": ShieldAlert,

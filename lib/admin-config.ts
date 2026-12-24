@@ -79,6 +79,25 @@ export const adminNavigation: AdminModule[] = [
     primaryAction: "Ajouter un lieu"
   },
   {
+    /*
+     * T2-B 1.4. Les suggestions de lieux ont leur propre entrée.
+     *
+     * <p>Elles ne pouvaient pas rejoindre « Lieux » : cette section lit le
+     * CATALOGUE, où une suggestion n'entre jamais — elle vit dans
+     * `place_suggestions`, côté place-service, et n'est recopiée qu'une fois
+     * approuvée. D'où « section Lieux : rien à valider » alors qu'une
+     * suggestion attendait bien.</p>
+     */
+    label: "Suggestions de lieux",
+    href: "/admin/place-suggestions",
+    roles: ["SUPER_ADMIN", "ADMIN", "MODERATOR"],
+    domain: "operations",
+    icon: "places",
+    summary: "Les lieux proposés depuis l'application, à publier ou à refuser avec un motif.",
+    highlights: ["En attente", "Photos", "Carte", "Motif de refus"],
+    primaryAction: "Publier une suggestion"
+  },
+  {
     label: "Événements",
     href: "/admin/events",
     roles: ["SUPER_ADMIN", "ADMIN", "EDITOR"],

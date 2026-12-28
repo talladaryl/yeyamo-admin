@@ -4,6 +4,8 @@
 @import "../styles/partner.css";
 @import "../styles/partner-identity.css";
 @import "../styles/partner-bookings.css";
+/* W.1 : les trois pages publiques exigees par Google Play. */
+@import "../styles/legal.css";
 
 :root {
   --background: #ffffff;

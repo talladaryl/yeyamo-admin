@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
-import { TurnstileWidget } from "@/components/auth/turnstile-widget";
+import { TurnstileWidget, TURNSTILE_UNAVAILABLE_MESSAGE, isTurnstileConfigured } from "@/components/auth/turnstile-widget";
 import { DELETION_ENDPOINTS, SUPPORT_EMAIL } from "@/lib/legal/legal-links";
 
 /**
@@ -70,7 +70,23 @@ async function errorCodeOf(response: Response): Promise<string | undefined> {
   }
 }
 
-export function AccountDeletionForm() {
+/**
+ * F6.3.2. Le formulaire ne part JAMAIS sans jeton anti-robot.
+ *
+ * <p><strong>La cause racine.</strong> Le bouton d'envoi se désactivait sur
+ * `busy || email.trim() === ""` — rien sur Turnstile. Quand
+ * `NEXT_PUBLIC_TURNSTILE_SITE_KEY` est vide dans le paquet, le composant rendait
+ * un simple avertissement et le bouton restait actif : la demande partait avec
+ * `turnstileToken` à la chaîne vide, et c'est la passerelle qui la refusait, par
+ * une erreur que la personne ne pouvait pas comprendre. Or une clé vide est
+ * exactement ce qui se produisait dans l'image publiée, puisque le compose ne
+ * transmettait pas cette variable à la construction (F6.3.1).</p>
+ *
+ * <p>La clé est lue UNE fois, au rendu : c'est une valeur figée dans le paquet,
+ * elle ne peut pas changer pendant la vie de la page.</p>
+ */
+export function AccountDeletionForm({ nonce }: { nonce?: string }) {
+  const turnstileReady = isTurnstileConfigured();
   const emailId = useId();
   const codeId = useId();
   const [step, setStep] = useState<Step>("email");
@@ -182,9 +198,18 @@ export function AccountDeletionForm() {
             </p>
           </div>
 
-          <TurnstileWidget action="delete_account" onToken={onToken} />
+          <TurnstileWidget
+            action="delete_account"
+            onToken={onToken}
+            nonce={nonce}
+            unavailableMessage={TURNSTILE_UNAVAILABLE_MESSAGE}
+          />
 
-          <button className="legal-button" type="submit" disabled={busy || email.trim() === ""}>
+          <button
+            className="legal-button"
+            type="submit"
+            disabled={busy || email.trim() === "" || !turnstileReady}
+          >
             {busy ? <Loader2 size={18} aria-hidden="true" /> : null}
             {busy ? " Envoi en cours…" : "Recevoir un code"}
           </button>

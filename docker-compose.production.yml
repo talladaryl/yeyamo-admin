@@ -4,8 +4,23 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
+        # F6.3. Le Dockerfile declare SEPT variables NEXT_PUBLIC_*, ce compose n'en
+        # transmettait que DEUX. Les cinq autres partaient donc vides a la
+        # construction -- et une variable NEXT_PUBLIC_* absente a la construction
+        # est figee a la chaine vide dans le paquet, qu'aucune variable
+        # d'execution ne rattrape. La cle de site Turnstile et le jeton Mapbox en
+        # faisaient partie : la verification anti-robot et la carte etaient
+        # muettes dans l'image publiee.
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.yeyamo.com}
         NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-https://admin.yeyamo.com}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://api.yeyamo.com}
+        # Aucune valeur par defaut pour les trois suivantes : une cle inventee
+        # serait pire qu'une absence, et le defaut vide reste le comportement
+        # d'avant pour qui ne les pose pas.
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN: ${NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN:-}
+        NEXT_PUBLIC_PLAY_STORE_URL: ${NEXT_PUBLIC_PLAY_STORE_URL:-}
+        NEXT_PUBLIC_APP_STORE_URL: ${NEXT_PUBLIC_APP_STORE_URL:-}
 
     environment:
       NODE_ENV: production

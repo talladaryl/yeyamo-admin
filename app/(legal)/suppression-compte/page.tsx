@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { LegalShell } from "@/components/legal/legal-shell";
 import { AccountDeletionForm } from "@/components/legal/account-deletion-form";
 
@@ -37,7 +38,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/suppression-compte" },
 };
 
-export default function AccountDeletionPage() {
+/**
+ * F6.3.3. Le nonce de la reponse descend jusqu'au script de Turnstile.
+ *
+ * <p>Le middleware pose `x-nonce` sur la REQUETE
+ * ({@code middleware.ts:62}) et le meme nonce dans la politique de securite du
+ * contenu ({@code lib/legal/security-headers.ts:85}). Cette page le relit ici et
+ * le passe au formulaire, qui le pose sur la balise de script qu'il insere.</p>
+ *
+ * <p>Lire un en-tete rend une route dynamique ; celle-ci l'est deja par
+ * `dynamic = "force-dynamic"`, et pour la meme raison -- un HTML fige porterait
+ * un nonce different de celui de la reponse.</p>
+ */
+export default async function AccountDeletionPage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <LegalShell title="Supprimer mon compte">
       <p className="legal-notice">
@@ -46,7 +60,7 @@ export default function AccountDeletionPage() {
         votre compte, puis nous programmons la suppression.
       </p>
 
-      <AccountDeletionForm />
+      <AccountDeletionForm nonce={nonce} />
     </LegalShell>
   );
 }

@@ -238,15 +238,42 @@ describe("W.1 — le contenu et l'isolation", () => {
       "SiteAnalytics",             // le traceur du site public
       "AppProviders",
     ];
+    /**
+     * F6.3.3. UNE exception, pour UN fichier, et sur UN en-tete.
+     *
+     * <p>`next/headers` est interdit ici pour deux raisons : il donne acces aux
+     * cookies, donc a une session, et le lire rend la route dynamique. Or
+     * `/suppression-compte` EST deja dynamique, volontairement et pour la meme
+     * famille de raisons — Next.js ne peut marquer ses scripts d'hydratation du
+     * nonce de la reponse que s'il rend la page a la requete. Et le nonce ne
+     * peut venir que de la : le middleware le pose sur la requete, et un
+     * composant serveur n'a pas d'autre moyen de le relire.</p>
+     *
+     * <p>L'exception est donc levee pour ce seul fichier, et remplacee par deux
+     * regles plus etroites que l'interdiction d'origine : les cookies restent
+     * interdits, et le seul en-tete lu est `x-nonce`. Une session reste hors de
+     * portee.</p>
+     */
+    const NONCE_READER = "app/(legal)/suppression-compte/page.tsx";
 
     for (const file of files) {
       const path = resolve(__dirname, "..", file);
       expect(existsSync(path), `${file} est absent`).toBe(true);
       const source = readFileSync(path, "utf8");
       for (const token of forbidden) {
+        if (file === NONCE_READER && token === "next/headers") continue;
         expect(source.includes(token), `${file} importe ${token}`).toBe(false);
       }
     }
+
+    const nonceReader = readFileSync(resolve(__dirname, "..", NONCE_READER), "utf8");
+    expect(nonceReader.includes("cookies"), "la page lit un cookie").toBe(false);
+    // Tous les en-tetes lus, et il ne doit y en avoir qu'un.
+    const read = [...nonceReader.matchAll(/\.get\("([^"]+)"\)/g)].map((match) => match[1]);
+    expect(read, "la page ne lit que x-nonce").toEqual(["x-nonce"]);
+    // Et la route reste declaree dynamique : sans cela le nonce du HTML fige
+    // differerait de celui de la reponse, et l'hydratation serait bloquee.
+    expect(nonceReader).toContain('export const dynamic = "force-dynamic"');
   });
 
   it("le formulaire ne conserve rien dans le navigateur et ne met l'adresse dans aucune URL", () => {

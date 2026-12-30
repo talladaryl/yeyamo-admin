@@ -18,4 +18,4 @@ build/
 .next-*.err
 # Logs
 npm-debug.log*
-yarn-debug.log*
+yarn-debug.log*"tsconfig.tsbuildinfo" 

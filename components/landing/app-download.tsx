@@ -20,10 +20,28 @@ export function isPublishedStoreUrl(value: string) {
   try { const url = new URL(value); return url.protocol === "https:" && (url.hostname === "apps.apple.com" || url.hostname === "play.google.com"); } catch { return false; }
 }
 
+/**
+ * F6.3.4. Un badge de magasin dont l'adresse est VIDE n'est pas rendu du tout.
+ *
+ * <p>Il l'était : un bouton désactivé, portant le logo et le texte du magasin,
+ * mais ne menant nulle part. Sur la page d'accueil publique, c'est la promesse
+ * d'une application téléchargeable qui ne l'est pas — et avant la publication
+ * sur l'App Store, `NEXT_PUBLIC_APP_STORE_URL` est précisément vide.</p>
+ *
+ * <p>La distinction est volontaire, et ce n'est pas la même chose :</p>
+ * <ul>
+ *   <li><strong>vide</strong> — le magasin n'est pas ouvert : rien n'est rendu ;</li>
+ *   <li><strong>renseignée mais pas une adresse de magasin publiée</strong> — une
+ *       valeur a été posée et elle est fausse : le bouton désactivé reste, parce
+ *       qu'un badge absent masquerait une erreur de configuration au lieu de la
+ *       montrer.</li>
+ * </ul>
+ */
 export function StoreBadge({ url, store }: { url: string; store: "apple" | "google" }) {
   const { t } = usePublicLanguage();
   const label = store === "apple" ? "Télécharger sur l'App Store" : "Télécharger sur Google Play";
   const published = isPublishedStoreUrl(url);
+  if (url.trim() === "") return null;
   const content = <>
     {store === "apple" ? <svg viewBox="16 14 30 34" aria-hidden="true"><path d="M34.2 17.4c-1.6 0-3.6 1.1-4.8 2.8-1.2 1.7-2 4.1-1.6 6.5 2 .1 4-1 5.2-2.8 1.1-1.5 1.9-3.9 1.2-6.5zM34.6 26.3c-2.2-.1-4.1 1.2-5.2 1.2-1.2 0-2.8-1.2-4.6-1.2-2.2 0-4.3 1.3-5.5 3.4-2.3 4-.6 9.9 1.7 13.1 1.1 1.6 2.4 3.3 4.2 3.2 1.7-.1 2.3-1.1 4.4-1.1s2.6 1.1 4.4 1.1c1.8 0 3-1.6 4.1-3.2 1.3-1.9 1.8-3.7 1.8-3.8-.1 0-3.4-1.3-3.5-5.1-.1-3.2 2.6-4.8 2.7-4.9-1.5-2.1-3.8-2.4-4.9-2.5z" fill="currentColor" /></svg>
       : <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M2 2 19 18 2 34Z" fill="#4285f4"/><path d="m2 2 22 12-5 4Z" fill="#34a853"/><path d="m19 18 5 4L2 34Z" fill="#ea4335"/><path d="m24 14 6 3.3a.8.8 0 0 1 0 1.4L24 22l-5-4Z" fill="#fbbc04"/></svg>}
